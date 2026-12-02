@@ -22,7 +22,6 @@ export async function updateBusinessProfile(
   if (req.email !== undefined) updates.email = req.email
   if (req.address !== undefined) updates.address = req.address
   if (req.whatsappDeviceId !== undefined) updates.whatsappDeviceId = req.whatsappDeviceId
-  if (req.iconFilename !== undefined) updates.iconFilename = req.iconFilename
 
   const [existing] = await getExecutor()
     .select({ id: businessProfiles.id })

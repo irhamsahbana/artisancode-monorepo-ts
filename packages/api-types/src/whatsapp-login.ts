@@ -1,16 +1,16 @@
-import type { LoginRes } from './auth'
+import type { LoginRes } from "./auth";
 
 export interface RequestWhatsAppLoginReq {
-  phone: string
+  phone: string;
 }
 
 export interface RequestWhatsAppLoginRes {
-  requestId: string
-  confirmMessage: string
-  businessWhatsapp: string
+  requestId: string;
+  confirmMessage: string;
+  businessWhatsapp: string;
 }
 
 export interface WhatsAppLoginStatusRes {
-  pending: boolean
-  login?: LoginRes
+  pending: boolean;
+  login?: LoginRes;
 }

@@ -17,8 +17,6 @@ export const businessProfiles = pgTable('business_profiles', {
   // confirmation, broadcasts, birthday greetings) when multiple devices are
   // connected. Null until an admin picks one in Settings > Koneksi WhatsApp.
   whatsappDeviceId: text('whatsapp_device_id'),
-  // Legacy column kept for schema backwards-compatibility.
-  iconFilename: text('icon_filename'),
   ...timestamps,
   ...softDelete,
 })

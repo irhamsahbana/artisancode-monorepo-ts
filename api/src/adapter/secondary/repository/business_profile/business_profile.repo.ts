@@ -21,7 +21,6 @@ function toEntity(data: typeof businessProfiles.$inferSelect): Entity.BusinessPr
     email: data.email,
     address: data.address,
     whatsappDeviceId: data.whatsappDeviceId,
-    iconFilename: data.iconFilename,
   }
 }
 

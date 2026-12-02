@@ -17,7 +17,6 @@ describe('BusinessProfileHandler - find', () => {
     email: 'info@wika.co.id',
     address: 'Jakarta Timur',
     whatsappDeviceId: 'dev-1',
-    iconFilename: 'icon.png',
   }
 
   const mockUsecase = {

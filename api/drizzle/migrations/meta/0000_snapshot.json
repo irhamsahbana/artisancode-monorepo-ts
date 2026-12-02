@@ -1,5 +1,5 @@
 {
-  "id": "19cc62ea-9541-463e-b543-44925ae3e44c",
+  "id": "6f502dd8-a604-4086-a307-7f951b214cdc",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -448,12 +448,6 @@
         },
         "whatsapp_device_id": {
           "name": "whatsapp_device_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "icon_filename": {
-          "name": "icon_filename",
           "type": "text",
           "primaryKey": false,
           "notNull": false

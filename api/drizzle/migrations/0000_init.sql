@@ -69,7 +69,6 @@ CREATE TABLE "business_profiles" (
 	"email" text,
 	"address" text,
 	"whatsapp_device_id" text,
-	"icon_filename" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"deleted_at" timestamp with time zone
