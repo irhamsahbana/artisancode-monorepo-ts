@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "test": "bun run test:unit",
-    "test:unit": "bun test src/modules/ src/adapter/primary/rest/ src/common/store/ src/common/middlewares/ src/config/",
+    "test:unit": "bun test src/modules/ src/adapter/primary/rest/ src/common/__tests__/ src/common/store/ src/common/middlewares/ src/config/",
     "test:usecase": "bun test src/modules/",
     "test:handler": "bun test src/adapter/primary/rest/",
     "test:packages": "bun test src/__tests__/packages/",
@@ -25,6 +25,7 @@
     "drizzle:studio": "drizzle-kit studio",
     "drizzle:pull": "drizzle-kit pull",
     "drizzle:seed": "bun src/db/seed/index.ts",
+    "secrets:rotate": "bun scripts/rotate-secrets.ts",
     "test:doku": "bunx tsx scripts/test_doku.ts",
     "convert:customers": "bun scripts/convert_customer_excel.ts",
     "lint": "eslint --ext .ts src --fix",
