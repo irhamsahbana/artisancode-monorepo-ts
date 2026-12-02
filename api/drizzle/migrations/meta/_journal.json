@@ -5,15 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1792593047075,
+      "when": 1796233404865,
       "tag": "0000_init",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1796232964556,
-      "tag": "0001_vengeful_radioactive_man",
       "breakpoints": true
     }
   ]
