@@ -7,6 +7,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 import type { FormValues } from "./schema";
 import type { Control } from "react-hook-form";
@@ -77,8 +78,7 @@ export function SetupFields({ control }: { control: Control<FormValues> }) {
           <FormItem>
             <FormLabel>Password</FormLabel>
             <FormControl>
-              <Input
-                type="password"
+              <PasswordInput
                 placeholder="Minimal 6 karakter"
                 autoComplete="new-password"
                 {...field}
@@ -95,8 +95,7 @@ export function SetupFields({ control }: { control: Control<FormValues> }) {
           <FormItem>
             <FormLabel>Konfirmasi Password</FormLabel>
             <FormControl>
-              <Input
-                type="password"
+              <PasswordInput
                 placeholder="Ulangi password"
                 autoComplete="new-password"
                 {...field}

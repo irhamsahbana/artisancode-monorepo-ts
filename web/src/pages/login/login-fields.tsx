@@ -6,6 +6,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 import type { FormValues } from "./schema";
 import type { Control } from "react-hook-form";
@@ -38,8 +39,7 @@ export function LoginFields({ control }: { control: Control<FormValues> }) {
           <FormItem>
             <FormLabel>Password</FormLabel>
             <FormControl>
-              <Input
-                type="password"
+              <PasswordInput
                 placeholder="••••••••"
                 autoComplete="current-password"
                 {...field}

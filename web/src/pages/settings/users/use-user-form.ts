@@ -1,6 +1,6 @@
 import { DEFAULT_COUNTRY_CODE, localPhoneDigits } from "@artisancode/phone";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -26,7 +26,6 @@ export function useUserForm(
   const roles = rolesData?.items ?? [];
   const { mutate: create, isPending: isCreating } = useCreateUser();
   const { mutate: update, isPending: isUpdating } = useUpdateUser();
-  const [showPassword, setShowPassword] = useState(false);
   const isEditing = !!editing;
   const canSubmit = useHasPermission(
     isEditing ? "users.update" : "users.create",
@@ -52,15 +51,12 @@ export function useUserForm(
             }
           : defaultUserValues,
       );
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setShowPassword(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editing]);
 
   function generateAndFillPassword() {
     form.setValue("password", generatePassword(), { shouldValidate: true });
-    setShowPassword(true);
   }
 
   function onSubmit(values: UserFormValues) {
@@ -115,8 +111,6 @@ export function useUserForm(
   return {
     form,
     roles,
-    showPassword,
-    setShowPassword,
     isEditing,
     canSubmit,
     isSaving: isCreating || isUpdating,

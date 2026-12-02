@@ -19,6 +19,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHasPermission, useMe } from "@/hooks/use-auth";
 import {
@@ -277,8 +278,7 @@ export function SystemMailSettingsPage() {
                     <FormItem>
                       <FormLabel>Password SMTP</FormLabel>
                       <FormControl>
-                        <Input
-                          type="password"
+                        <PasswordInput
                           placeholder={
                             settings?.hasPassword
                               ? "Kosongkan untuk mempertahankan password tersimpan"
