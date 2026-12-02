@@ -19,10 +19,10 @@ Customers, contacts, and ratings are no longer seeded: real customer data is loa
 ## Run
 
 ```bash
-DATABASE_URL=postgres://... bun src/db/seed/index.ts
+APP_MODE=server DATABASE_URL=postgres://... bun src/db/seed/index.ts
 ```
 
-Run after `bun run drizzle:migrate` on a fresh database.
+Seeding requires `APP_MODE` to be set (normally loaded from `api/.env`). Run after `bun run drizzle:migrate` on a fresh database.
 
 `index.ts` truncates all tables first. To add only the areas to an existing database (idempotent, no truncate):
 

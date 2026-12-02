@@ -1,15 +1,12 @@
 import { parseArgs } from 'util'
 
-import { applyAppMode } from '@/config/app-mode'
+import { env } from '@/config/env'
 
-// --cmd=server|worker|scheduler|cron or APP_MODE: run API, queue worker,
+// APP_MODE=server|worker|scheduler|cron: run API, queue worker,
 // in-process recurring scheduler, or run-once cron tasks (--task=<name>).
-const mode = applyAppMode()
-
 const { values } = parseArgs({
   args: Bun.argv,
   options: {
-    cmd: { type: 'string' },
     task: { type: 'string' },
   },
   strict: true,
@@ -17,7 +14,7 @@ const { values } = parseArgs({
 })
 
 async function main(): Promise<void> {
-  switch (mode) {
+  switch (env.APP_MODE) {
     case 'server': {
       const { default: App } = await import('./bin/app')
       new App()
@@ -42,9 +39,6 @@ async function main(): Promise<void> {
       await runCron(values.task)
       break
     }
-    default:
-      console.error(`Unknown command: ${mode}`)
-      process.exit(1)
   }
 }
 

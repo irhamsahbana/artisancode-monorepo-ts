@@ -44,6 +44,16 @@ describe('env — required var validation', () => {
     expect(exitCode).toBe(0)
   })
 
+  it('exits 1 when APP_MODE is missing or invalid', () => {
+    const missing = runWithEnv({ ...validBase, APP_MODE: '' })
+    expect(missing.exitCode).toBe(1)
+    expect(missing.stderr).toContain('APP_MODE')
+
+    const invalid = runWithEnv({ ...validBase, APP_MODE: 'bogus' })
+    expect(invalid.exitCode).toBe(1)
+    expect(invalid.stderr).toContain('APP_MODE')
+  })
+
   it('exits 1 and names the var when JWT_SECRET is missing in server mode', () => {
     const { exitCode, stderr } = runWithEnv({ ...validBase, JWT_SECRET: '' })
     expect(exitCode).toBe(1)

@@ -74,14 +74,14 @@ export class DokuIntegration implements IPaymentGateway {
 
 ## Process Split
 
-`src/index.ts` dispatches to one of four entrypoints via `--cmd=<name>`, so each concern deploys as its own process/container:
+`src/index.ts` dispatches to one of four entrypoints via `env.APP_MODE` (`APP_MODE=<name>`), so each concern deploys as its own process/container:
 
 ```text
 src/bin/
-  app.ts        ← --cmd=server (default): the Hono REST API
-  worker.ts     ← --cmd=worker: BullMQ queue consumer(s)
-  scheduler.ts  ← --cmd=scheduler: in-process cron daemon (cronbake), runs recurring jobs
-  cron.ts       ← --cmd=cron --task=<name>: run one named task once, then exit (external triggers)
+  app.ts        ← APP_MODE=server: the Hono REST API
+  worker.ts     ← APP_MODE=worker: BullMQ queue consumer(s)
+  scheduler.ts  ← APP_MODE=scheduler: in-process cron daemon (cronbake), runs recurring jobs
+  cron.ts       ← APP_MODE=cron --task=<name>: run one named task once, then exit (external triggers)
 ```
 
 - **Recurring** jobs (e.g. daily birthday greeting) belong in `src/jobs/scheduler.ts`, registered with cronbake and run by the `scheduler` process. cronbake has no timezone option — it reads the container's local time, so the process needs `TZ=Asia/Jakarta` set.
