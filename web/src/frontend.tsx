@@ -21,7 +21,6 @@ import { BirthdayList } from "@/pages/birthdays/birthday-list";
 import { BroadcastDetail } from "@/pages/broadcasts/broadcast-detail";
 import { BroadcastForm } from "@/pages/broadcasts/broadcast-form";
 import { BroadcastList } from "@/pages/broadcasts/broadcast-list";
-import { BusinessProfile } from "@/pages/business-profile";
 import { ComingSoon } from "@/pages/coming-soon";
 import { ContactForm } from "@/pages/contacts/contact-form";
 import { ContactList } from "@/pages/contacts/contact-list";
@@ -111,7 +110,6 @@ const router = createBrowserRouter([
               { path: "master/uoms", element: <Uoms /> },
               { path: "master/unit-conversions", element: <UnitConversions /> },
               { path: "master/visit-topics", element: <VisitTopics /> },
-              { path: "settings/profile", element: <BusinessProfile /> },
               { path: "settings/account", element: <AccountSettings /> },
               { path: "settings/roles", element: <RoleList /> },
               { path: "settings/roles/new", element: <RoleForm /> },

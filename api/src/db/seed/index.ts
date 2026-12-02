@@ -8,7 +8,6 @@
  */
 import { seedAreas } from './areas'
 import { seedBroadcasts } from './broadcasts'
-import { upsertBusinessProfile } from './business-profile'
 import { client } from './client'
 import { seedMasterItems } from './master-items'
 import { upsertPermissions } from './permissions'
@@ -26,10 +25,7 @@ async function main() {
   // Step 0: Truncate existing application data
   await resetDatabase()
 
-  console.log('\n[1/10] Business profile')
-  await upsertBusinessProfile()
-
-  console.log('\n[2/10] Permissions')
+  console.log('\n[1/9] Permissions')
   const permissionIds = await upsertPermissions()
 
   console.log('\n[3/10] Role')

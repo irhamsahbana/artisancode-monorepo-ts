@@ -6,7 +6,6 @@ import type { PaginationMetadata } from './common'
 // Keys must match api/src/db/seed/permissions.ts exactly (that's what's
 // actually seeded into the `permissions` table and assignable to roles).
 export const PERMISSION_MODULES = [
-  { key: 'business_profiles', label: 'Profil Bisnis' },
   { key: 'roles', label: 'Roles & Hak Akses' },
   { key: 'users', label: 'Pengguna' },
   { key: 'customers', label: 'Pelanggan' },

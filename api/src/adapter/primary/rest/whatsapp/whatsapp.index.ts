@@ -1,16 +1,16 @@
 import { Hono } from 'hono'
 
-import { createBusinessProfileRepo } from '@/adapter/secondary/repository/business_profile/business_profile.repo'
 import { createUserRepo } from '@/adapter/secondary/repository/user/user.repo'
 import { createWhatsAppLoginRepo } from '@/adapter/secondary/repository/whatsapp_login/whatsapp_login.repo'
+import { createWhatsappSettingsRepo } from '@/adapter/secondary/repository/whatsapp_settings/whatsapp_settings.repo'
 import { authenticate } from '@/common/middlewares/auth.middleware'
 import { createWhatsAppLoginUsecase } from '@/modules/whatsapp_login/whatsapp_login.usecase'
 
 import { createWhatsappHandler } from './whatsapp.handler'
 
-const businessProfileRepo = createBusinessProfileRepo()
+const whatsappSettingsRepo = createWhatsappSettingsRepo()
 const whatsAppLoginUsecase = createWhatsAppLoginUsecase(createWhatsAppLoginRepo(), createUserRepo())
-const handler = createWhatsappHandler(whatsAppLoginUsecase, businessProfileRepo)
+const handler = createWhatsappHandler(whatsAppLoginUsecase, whatsappSettingsRepo)
 
 const router = new Hono()
 router.get('/devices', authenticate, handler.listDevices)

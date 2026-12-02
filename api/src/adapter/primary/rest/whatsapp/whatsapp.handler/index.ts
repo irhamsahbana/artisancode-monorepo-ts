@@ -2,8 +2,8 @@ import { withSpan } from '@artisancode/observability'
 import { AppEnv } from '@artisancode/types'
 import { Context } from 'hono'
 
-import { IBusinessProfileRepo } from '@/contracts/business_profile.contract'
 import { IWhatsAppLoginUsecase } from '@/contracts/whatsapp_login.contract'
+import { IWhatsappSettingsRepo } from '@/contracts/whatsapp_settings.contract'
 
 import { addDeviceHandler as makeAddDevice } from './add-device'
 import { listDevicesHandler as makeListDevices } from './list-devices'
@@ -17,13 +17,13 @@ import { whatsappWebhookHandler as makeWebhook } from './webhook'
 
 export function createWhatsappHandlerDeps(
   whatsAppLoginUsecase: IWhatsAppLoginUsecase,
-  businessProfileRepo: IBusinessProfileRepo,
+  whatsappSettingsRepo: IWhatsappSettingsRepo,
 ) {
   const handlers = {
     listDevices: makeListDevices(),
     addDevice: makeAddDevice(),
     removeDevice: makeRemoveDevice(),
-    setPrimaryDevice: makeSetPrimaryDevice(businessProfileRepo),
+    setPrimaryDevice: makeSetPrimaryDevice(whatsappSettingsRepo),
     login: makeLogin(),
     logout: makeLogout(),
     reconnect: makeReconnect(),

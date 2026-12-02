@@ -18,7 +18,6 @@ import {
   MessageSquare,
   MessageCircle,
   Mail,
-  Building2,
   User,
   LogOut,
   ShieldCheck,
@@ -135,12 +134,6 @@ const settingsItems: {
   icon: typeof Star;
   permission?: Permission;
 }[] = [
-  {
-    to: "/settings/profile",
-    label: "Profil Bisnis",
-    icon: Building2,
-    permission: "business_profiles.view",
-  },
   { to: "/settings/account", label: "Akun", icon: User },
   {
     to: "/settings/roles",

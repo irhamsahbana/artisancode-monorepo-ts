@@ -9,7 +9,7 @@ app-layout.tsx
 customer-list.tsx
 data-table.tsx
 bottom-nav.tsx
-business-profile.tsx
+system-mail.tsx
 ```
 
 ## Component Names

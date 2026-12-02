@@ -2,14 +2,14 @@ import { AppEnv } from '@artisancode/types'
 import { describe, expect, it, mock } from 'bun:test'
 import { Hono } from 'hono'
 
-import { IBusinessProfileRepo } from '@/contracts/business_profile.contract'
+import { IWhatsappSettingsRepo } from '@/contracts/whatsapp_settings.contract'
 
 import { createWhatsappHandler } from '../whatsapp.handler'
 
 describe('WhatsAppHandler - setPrimaryDevice', () => {
   const mockRepo = {
-    update: mock(async () => null),
-  } as unknown as IBusinessProfileRepo
+    setDeviceId: mock(async () => null),
+  } as unknown as IWhatsappSettingsRepo
 
   const handler = createWhatsappHandler({} as any, mockRepo)
   const app = new Hono<AppEnv>()
@@ -20,6 +20,6 @@ describe('WhatsAppHandler - setPrimaryDevice', () => {
     expect(res.status).toBe(200)
     const json = await res.json()
     expect(json.success).toBe(true)
-    expect(mockRepo.update).toHaveBeenCalledWith({ whatsappDeviceId: 'dev-1' })
+    expect(mockRepo.setDeviceId).toHaveBeenCalledWith('dev-1')
   })
 })

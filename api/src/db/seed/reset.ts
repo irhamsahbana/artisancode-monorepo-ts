@@ -23,8 +23,7 @@ export async function resetDatabase(): Promise<void> {
       users,
       role_permissions,
       roles,
-      permissions,
-      business_profiles
+      permissions
     RESTART IDENTITY CASCADE;
   `)
 

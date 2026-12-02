@@ -19,7 +19,6 @@ export {
   birthdayGreetingLogs,
   birthdayGreetingSettings,
   broadcastLogs,
-  businessProfiles,
   broadcastTemplates,
   categories,
   contacts,
@@ -38,6 +37,7 @@ export {
   users,
   webhookLogs,
   whatsappLoginRequests,
+  whatsappSettings,
 } from './tables'
 
 // Row types (JSONB payloads)

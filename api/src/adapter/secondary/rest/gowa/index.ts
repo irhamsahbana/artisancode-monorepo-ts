@@ -1,6 +1,6 @@
 import { AppError, ErrorCode } from '@artisancode/types'
 
-import { createBusinessProfileRepo } from '@/adapter/secondary/repository/business_profile/business_profile.repo'
+import { createWhatsappSettingsRepo } from '@/adapter/secondary/repository/whatsapp_settings/whatsapp_settings.repo'
 import { env } from '@/config/env'
 import logger from '@/config/logger'
 import {
@@ -33,21 +33,21 @@ const presenceBestEffort = (p: Promise<void>) =>
 export class GowaIntegration implements IWhatsAppProvider {
   readonly name = 'gowa'
   private config: GowaClientConfig
-  private businessProfileRepo = createBusinessProfileRepo()
+  private whatsappSettingsRepo = createWhatsappSettingsRepo()
 
   constructor() {
     this.config = createGowaClientConfig()
   }
 
   private async getPrimaryDeviceId(): Promise<string> {
-    const profile = await this.businessProfileRepo.find()
-    if (!profile?.whatsappDeviceId) {
+    const settings = await this.whatsappSettingsRepo.find()
+    if (!settings?.deviceId) {
       throw new AppError(
         ErrorCode.NOT_IMPLEMENTED,
         'Belum ada device WhatsApp utama — pilih satu di Settings > Koneksi WhatsApp',
       )
     }
-    return profile.whatsappDeviceId
+    return settings.deviceId
   }
 
   async sendTextMessage(req: SendWhatsAppTextReq): Promise<SendWhatsAppTextRes> {
@@ -75,17 +75,17 @@ export class GowaIntegration implements IWhatsAppProvider {
   }
 
   async listDevices(): Promise<WhatsAppDevice[]> {
-    const [ids, profile] = await Promise.all([
+    const [ids, settings] = await Promise.all([
       listDeviceIds(this.config),
-      this.businessProfileRepo.find(),
+      this.whatsappSettingsRepo.find(),
     ])
 
     // Self-heals the single-device case: with nothing else to choose from,
     // there's no decision for an admin to make — just use it.
-    let primaryDeviceId = profile?.whatsappDeviceId
+    let primaryDeviceId = settings?.deviceId
     if (!primaryDeviceId && ids.length === 1) {
       primaryDeviceId = ids[0]
-      await this.businessProfileRepo.update({ whatsappDeviceId: primaryDeviceId })
+      await this.whatsappSettingsRepo.setDeviceId(primaryDeviceId)
     }
 
     return Promise.all(
@@ -111,8 +111,8 @@ export class GowaIntegration implements IWhatsAppProvider {
     )
     await deleteDevice(this.config, deviceId)
 
-    const profile = await this.businessProfileRepo.find()
-    if (profile?.whatsappDeviceId !== deviceId) return
+    const settings = await this.whatsappSettingsRepo.find()
+    if (settings?.deviceId !== deviceId) return
 
     // The primary device is gone — hand the role to another connected
     // device if one exists, so broadcasts/login OTP keep working without
@@ -122,7 +122,7 @@ export class GowaIntegration implements IWhatsAppProvider {
       remainingIds.map(async (id) => ({ id, ...(await getStatus(this.config, id)) })),
     )
     const nextPrimaryId = remaining.find((d) => d.isLoggedIn)?.id ?? null
-    await this.businessProfileRepo.update({ whatsappDeviceId: nextPrimaryId })
+    await this.whatsappSettingsRepo.setDeviceId(nextPrimaryId)
   }
 
   getConnectionStatus(deviceId: string): Promise<WhatsAppConnectionStatus> {

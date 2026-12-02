@@ -17,7 +17,6 @@ import {
   MessageSquare,
   MessageCircle,
   Mail,
-  Building2,
   User,
   LogOut,
   ChevronDown,
@@ -154,15 +153,9 @@ const masterNav: {
 const settingsNav: {
   to: string;
   label: string;
-  icon: typeof Building2;
+  icon: typeof Mail;
   permission?: Permission;
 }[] = [
-  {
-    to: "/settings/profile",
-    label: "Profil Bisnis",
-    icon: Building2,
-    permission: "business_profiles.view",
-  },
   { to: "/settings/account", label: "Akun", icon: User },
   {
     to: "/settings/roles",

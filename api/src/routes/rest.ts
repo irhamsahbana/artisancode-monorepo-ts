@@ -2,7 +2,6 @@ import { Hono } from 'hono'
 
 import birthdayGreetingRouter from '@/adapter/primary/rest/birthday_greeting/birthday_greeting.index'
 import broadcastRouter from '@/adapter/primary/rest/broadcast/broadcast.index'
-import businessProfileRouter from '@/adapter/primary/rest/business_profile/business_profile.index'
 import categoryRouter from '@/adapter/primary/rest/category/category.index'
 import contactRouter from '@/adapter/primary/rest/contact/contact.index'
 import customerRouter from '@/adapter/primary/rest/customer/customer.index'
@@ -38,7 +37,6 @@ router.route('/auth/whatsapp-login', whatsappLoginRouter)
 router.route('/whatsapp', whatsappRouter)
 
 // Core CRM
-router.route('/business-profile', businessProfileRouter)
 router.route('/dashboard', dashboardRouter)
 router.route('/categories', categoryRouter)
 router.route('/customers', customerRouter)
