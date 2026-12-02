@@ -27,8 +27,7 @@ const MASTER_DATA = {
   ],
 } as const
 
-// Maps the demo IDs above (e.g. "seg2") to the real UUIDs generated on insert,
-// so seedBroadcasts can resolve audienceSegmentationId refs.
+// Maps the demo IDs above (e.g. "seg2") to the real UUIDs generated on insert.
 export async function seedMasterItems() {
   const categoryIds = new Map<string, string>()
 
