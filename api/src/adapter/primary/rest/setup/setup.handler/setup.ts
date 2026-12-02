@@ -6,7 +6,7 @@ import type { ISetupUsecase, SetupReq } from '@/contracts/setup.contract'
 
 export function setupHandler(usecase: ISetupUsecase) {
   return async (c: Context<AppEnv>) => {
-    const body = c.get('validatedBody') as SetupReq
+    const body = c.get('body') as SetupReq
     const result = await usecase.setup(body)
     return c.json(responseSuccess(result, 'Initial setup completed'), 201)
   }

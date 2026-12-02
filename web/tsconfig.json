@@ -13,7 +13,7 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
-    "types": ["bun-types", "vite/client"],
+    "types": ["@types/bun", "vite/client"],
 
     // Best practices
     "strict": true,
