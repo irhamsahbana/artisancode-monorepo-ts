@@ -23,6 +23,42 @@
 - **Mapper Separation**:
   - For complex repo-to-entity transformations, extract mapping into `*.mapper.ts` within the module and keep repos focused on data access.
 
+## Layer Layout and Tracing
+
+- One exported function per file in `<name>.usecase/`, `<name>.handler/`, and `<name>.repo/`, each taking `(deps, ...args)`.
+- The index file (`<name>.usecase.ts`, `<name>.handler/index.ts`, `<name>.repo.ts`) only wires dependencies and wraps every method in `withSpan('<Name>Usecase|Handler|Repo.<method>')` from `@artisancode/observability`.
+- Shared private helpers stay in their own file in the folder (e.g. `helpers.ts`), not duplicated across files.
+- New code in usecase, handler, and repo layers must follow this pattern.
+
+## Repository Boundaries
+
+- A repo queries only the tables its module owns. Data from another module goes through a port in `src/contracts/`, implemented in the owning module's repo and wired in `*.index.ts`.
+
+## Table Column Order
+
+Postgres stores columns in the order the Drizzle table lists them, and `drizzle:generate` writes `CREATE TABLE` in that order. Keep it readable, grouped from "what is this row" to "when":
+
+1. `id`, then foreign keys that own the row.
+2. Identifiers and lookup keys.
+3. `status` (and `method`/`type`, the fields that decide how the rest is read).
+4. Business data, one group per concept with a short comment above it.
+5. Event timestamps, then `...timestamps` (`created_at`, `updated_at`) last.
+
+A new column goes into its logical group in the Drizzle schema definition for readability, while Postgres appends new columns at the end of existing tables during incremental migrations (do not regenerate the baseline `0000_init` migration).
+
+## Integration Tests (Podman / Docker)
+
+`bun run test:integration` needs Postgres. Empty `TEST_DATABASE_URL` to make Testcontainers start a throwaway `postgres:18-alpine` container, or point `TEST_DATABASE_URL` at your own throwaway Postgres:
+
+```bash
+podman machine start
+export DOCKER_HOST="unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
+export TESTCONTAINERS_RYUK_DISABLED=true   # Ryuk fails on rootless Podman
+TEST_DATABASE_URL= bun run test:integration
+```
+
+Test containers carry the label `jam-coffee-test=1` and `bun run test:integration` removes them afterwards (`scripts/rm-test-containers.sh`).
+
 ## Documentation Index
 
 The technical details and guidelines for this project have been moved to the `docs/` directory. Please refer to them for specific instructions.

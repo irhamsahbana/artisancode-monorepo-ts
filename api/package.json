@@ -10,7 +10,7 @@
     "test:usecase": "bun test src/modules/",
     "test:handler": "bun test src/adapter/primary/rest/",
     "test:packages": "bun test src/__tests__/packages/",
-    "test:integration": "bun test src/__tests__/",
+    "test:integration": "RUN_INTEGRATION=1 bun test src/__tests__/; code=$?; sh scripts/rm-test-containers.sh; exit $code",
     "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "build:binary": "bun build --compile --minify --sourcemap --target=bun src/index.ts --outfile dist/api && rm -f .*.bun-build",
     "start": "bun --preload ./dist/otel.js dist/index.js",
