@@ -1,7 +1,6 @@
 import { AppError, ErrorCode } from '@artisancode/types'
 import { describe, expect, it, mock } from 'bun:test'
 
-
 import { decryptSecret, systemMailPasswordContext } from '@/common/encryption'
 import type { ISystemMailRepo, SystemMailSettingsRecord } from '@/contracts/system_mail.contract'
 import type { TransportFactory } from '@/modules/system_mail/system_mail.transport'
@@ -68,9 +67,9 @@ describe('SystemMailUsecase', () => {
     const stored = getRow()
     if (!stored) throw new Error('expected stored row')
     expect(stored.encryptedPassword).not.toContain('super-secret-password')
-    expect(
-      decryptSecret(stored.encryptedPassword, systemMailPasswordContext(stored.id)),
-    ).toBe('super-secret-password')
+    expect(decryptSecret(stored.encryptedPassword, systemMailPasswordContext(stored.id))).toBe(
+      'super-secret-password',
+    )
   })
 
   it('masks password in SMTP verify error and does not persist', async () => {
@@ -158,7 +157,11 @@ describe('SystemMailUsecase', () => {
 
   it('sends test email to custom recipient or fallback recipient', async () => {
     const { repo } = makeFakeRepo()
-    const sendMail = mock(async () => ({}))
+    const sent: { to: string }[] = []
+    const sendMail = mock(async (opts: { to: string }) => {
+      sent.push(opts)
+      return {}
+    })
     const factory: TransportFactory = () => ({
       verify: async () => true,
       sendMail,
@@ -178,6 +181,6 @@ describe('SystemMailUsecase', () => {
     )
 
     expect(sendMail).toHaveBeenCalledTimes(1)
-    expect((sendMail.mock.calls[0][0] as { to: string }).to).toBe('target@example.com')
+    expect(sent[0]?.to).toBe('target@example.com')
   })
 })

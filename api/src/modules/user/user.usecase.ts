@@ -1,6 +1,7 @@
 import { withSpan } from '@artisancode/observability'
 
 import { IUserRepo, IUserUsecase } from '@/contracts/user.contract'
+import { createNotifier, type Notifier } from '@/modules/notification'
 
 import { createUser } from './user.usecase/create'
 import { deleteUser } from './user.usecase/delete'
@@ -13,10 +14,11 @@ import { updateUser } from './user.usecase/update'
 
 export interface UserUsecaseDeps {
   repo: IUserRepo
+  notifier?: Notifier
 }
 
-export function createUserUsecase(repo: IUserRepo): IUserUsecase {
-  const deps: UserUsecaseDeps = { repo }
+export function createUserUsecase(repo: IUserRepo, notifier?: Notifier): IUserUsecase {
+  const deps: UserUsecaseDeps = { repo, notifier: notifier ?? createNotifier() }
 
   return {
     create: (req) => withSpan('UserUsecase.create', () => createUser(deps, req)),

@@ -12,5 +12,20 @@ export async function updateUser(
   if (!existing) {
     throw new AppError(ErrorCode.NOT_FOUND, 'User not found')
   }
-  return deps.repo.update(req)
+  const updated = await deps.repo.update(req)
+
+  if (deps.notifier && updated.email.toLowerCase() !== existing.email.toLowerCase()) {
+    void deps.notifier.notify({
+      type: 'account_credentials_changed',
+      userId: updated.id,
+      userName: updated.name,
+      toEmail: updated.email,
+      previousEmail: existing.email,
+      phone: updated.phone || null,
+      changedFields: ['email'],
+      changedAt: new Date(),
+    })
+  }
+
+  return updated
 }

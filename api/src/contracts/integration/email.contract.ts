@@ -9,3 +9,5 @@ export interface SendEmailReq {
 export interface IEmailSender {
   send(req: SendEmailReq): Promise<void>
 }
+
+export type IEmailService = IEmailSender

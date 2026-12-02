@@ -52,7 +52,8 @@ const schema = z
   })
   .refine(
     (v) =>
-      Boolean(v.fromAddress?.trim()) || emailCheck.safeParse(v.username).success,
+      Boolean(v.fromAddress?.trim()) ||
+      emailCheck.safeParse(v.username).success,
     {
       path: ["fromAddress"],
       message: "Email pengirim wajib diisi jika username bukan alamat email",

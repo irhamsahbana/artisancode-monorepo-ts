@@ -6,7 +6,12 @@ export const upsertSystemMailSchema = z.object({
   secure: z.boolean(),
   username: z.string().trim().min(1, 'Username SMTP wajib diisi'),
   password: z.string().optional(),
-  from_address: z.string().trim().email('Alamat email pengirim tidak valid').optional().or(z.literal('')),
+  from_address: z
+    .string()
+    .trim()
+    .email('Alamat email pengirim tidak valid')
+    .optional()
+    .or(z.literal('')),
   from_name: z.string().trim().max(100).optional(),
 })
 
@@ -16,7 +21,12 @@ export const testSystemMailSchema = z.object({
   secure: z.boolean(),
   username: z.string().trim().min(1, 'Username SMTP wajib diisi'),
   password: z.string().optional(),
-  from_address: z.string().trim().email('Alamat email pengirim tidak valid').optional().or(z.literal('')),
+  from_address: z
+    .string()
+    .trim()
+    .email('Alamat email pengirim tidak valid')
+    .optional()
+    .or(z.literal('')),
   from_name: z.string().trim().max(100).optional(),
   to: z.string().trim().email('Alamat email tujuan tidak valid').optional().or(z.literal('')),
 })

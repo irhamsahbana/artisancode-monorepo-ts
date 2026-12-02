@@ -18,7 +18,7 @@ export interface WhatsAppSendRecipient {
 // the scheduler into `recipients`) share one queue/worker process — they're
 // separate modules/tables, but the same "send WA messages, throttled" concern.
 export type WhatsAppSendJobData =
-  | { kind: 'broadcast'; templateId: string }
+  | { kind: 'broadcast'; templateId: string; sentByUserId?: string }
   | { kind: 'birthday-greeting'; message: string; recipients: WhatsAppSendRecipient[] }
 
 const QUEUE_SCHEMA = 'bullmq'

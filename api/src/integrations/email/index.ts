@@ -7,7 +7,7 @@ export class MockEmailService implements IEmailService {
     logger.info('[Email Mock] Would send email', {
       to: req.to,
       subject: req.subject,
-      htmlLength: req.html.length,
+      htmlLength: req.html?.length ?? 0,
     })
   }
 }

@@ -2,7 +2,6 @@ import { AppEnv } from '@artisancode/types'
 import { Context } from 'hono'
 
 import { responseSuccess } from '@/common/rest_response'
-import { getUserContext } from '@/common/store/user-context'
 import type { ISystemMailUsecase } from '@/contracts/system_mail.contract'
 
 export function testSystemMailHandler(usecase: ISystemMailUsecase) {
@@ -17,7 +16,6 @@ export function testSystemMailHandler(usecase: ISystemMailUsecase) {
       from_name?: string
       to?: string
     }
-    const user = getUserContext()
     await usecase.test(
       {
         host: body.host,
@@ -29,7 +27,7 @@ export function testSystemMailHandler(usecase: ISystemMailUsecase) {
         fromName: body.from_name,
         to: body.to,
       },
-      user?.email || '',
+      '',
     )
     return c.json(responseSuccess(null, 'Email uji berhasil dikirim'))
   }

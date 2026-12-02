@@ -3,6 +3,7 @@ import { and, eq, isNull } from 'drizzle-orm'
 
 import { enqueueWhatsAppSend } from '@/adapter/secondary/queue/whatsapp-send.queue'
 import { getExecutor } from '@/common/executor'
+import { getUserContext } from '@/common/store/user-context'
 import { contacts, customers } from '@/db/schema'
 import * as Entity from '@/entities/broadcast.entity'
 import { getWhatsAppProvider } from '@/integrations/whatsapp'
@@ -59,7 +60,8 @@ export async function sendBroadcast(
 
   // 3. Enqueue: singletonKey = templateId dedupes a second send while one is running
   const provider = getWhatsAppProvider()
-  await enqueueWhatsAppSend({ kind: 'broadcast', templateId: req.templateId })
+  const sentByUserId = getUserContext()?.id
+  await enqueueWhatsAppSend({ kind: 'broadcast', templateId: req.templateId, sentByUserId })
 
   // 4. Ack immediately with dispatch info
   return {

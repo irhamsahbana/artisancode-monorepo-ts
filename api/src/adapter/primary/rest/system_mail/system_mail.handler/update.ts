@@ -27,7 +27,7 @@ export function updateSystemMailHandler(usecase: ISystemMailUsecase) {
         fromAddress: body.from_address,
         fromName: body.from_name,
       },
-      user?.email || user?.name || '',
+      user?.name || '',
       user?.id,
     )
     return c.json(responseSuccess(data, 'Pengaturan email sistem disimpan'))
