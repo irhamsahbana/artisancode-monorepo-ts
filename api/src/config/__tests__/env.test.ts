@@ -16,16 +16,19 @@ function runWithEnv(env: Record<string, string | undefined>) {
   return { exitCode: result.exitCode, stderr: result.stderr.toString() }
 }
 
+const k = (n: number) => Buffer.alloc(32, n).toString('base64')
+
 const validBase = {
+  APP_MODE: 'server',
   APP_ENV: 'development',
   APP_NAME: 'artisancode-backend-ts',
   APP_VERSION: '1.0.0',
   APP_LOG_LEVEL: 'info',
   APP_LOGGER: 'winston',
   DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
+  ENCRYPTION_KEYS: `v1:${k(1)}`,
   JWT_SECRET: 'jwt-secret',
   JWT_REFRESH_SECRET: 'jwt-refresh-secret',
-  SECRETS_ENCRYPTION_KEY: 'a'.repeat(64),
   S3_BUCKET: 'bucket',
   S3_ACCESS_KEY_ID: 'key',
   S3_SECRET_ACCESS_KEY: 'secret',
@@ -41,16 +44,27 @@ describe('env — required var validation', () => {
     expect(exitCode).toBe(0)
   })
 
-  it('exits 1 and names the var when JWT_SECRET is missing', () => {
+  it('exits 1 and names the var when JWT_SECRET is missing in server mode', () => {
     const { exitCode, stderr } = runWithEnv({ ...validBase, JWT_SECRET: '' })
     expect(exitCode).toBe(1)
-    expect(stderr).toContain('JWT_SECRET')
+    expect(stderr).toContain('JWT_SECRET is required when APP_MODE=server')
   })
 
-  it('exits 1 when SECRETS_ENCRYPTION_KEY is not a 64-char hex string', () => {
-    const { exitCode, stderr } = runWithEnv({ ...validBase, SECRETS_ENCRYPTION_KEY: 'too-short' })
+  it.each([
+    ['is missing', ''],
+    ['has a key that is not 32 bytes', `v1:${Buffer.alloc(16).toString('base64')}`],
+    ['has a key that is not base64', 'v1:not base64!!'],
+    ['has no version', k(1)],
+    ['repeats a version', `v1:${k(1)},v1:${k(2)}`],
+  ])('exits 1 and names ENCRYPTION_KEYS when it %s', (_name, value) => {
+    const { exitCode, stderr } = runWithEnv({ ...validBase, ENCRYPTION_KEYS: value })
     expect(exitCode).toBe(1)
-    expect(stderr).toContain('SECRETS_ENCRYPTION_KEY')
+    expect(stderr).toContain('ENCRYPTION_KEYS')
+  })
+
+  it('boots with several keys (active first, older ones kept for decrypting)', () => {
+    const { exitCode } = runWithEnv({ ...validBase, ENCRYPTION_KEYS: `v2:${k(2)},v1:${k(1)}` })
+    expect(exitCode).toBe(0)
   })
 
   it('does not require GOWA_* when WHATSAPP_PROVIDER=noop', () => {
@@ -64,9 +78,55 @@ describe('env — required var validation', () => {
     expect(exitCode).toBe(0)
   })
 
-  it('exits 1 when GOWA_WEBHOOK_SECRET is missing and WHATSAPP_PROVIDER=gowa (default)', () => {
+  it('exits 1 when GOWA_WEBHOOK_SECRET is missing in server mode and WHATSAPP_PROVIDER=gowa', () => {
     const { exitCode, stderr } = runWithEnv({ ...validBase, GOWA_WEBHOOK_SECRET: '' })
     expect(exitCode).toBe(1)
     expect(stderr).toContain('GOWA_WEBHOOK_SECRET')
+  })
+
+  it('scheduler and cron modes boot without server-only vars (JWT, S3, GOWA)', () => {
+    for (const mode of ['scheduler', 'cron'] as const) {
+      const { exitCode } = runWithEnv({
+        ...validBase,
+        APP_MODE: mode,
+        JWT_SECRET: '',
+        JWT_REFRESH_SECRET: '',
+        S3_BUCKET: '',
+        S3_ACCESS_KEY_ID: '',
+        S3_SECRET_ACCESS_KEY: '',
+        GOWA_BASE_URL: '',
+        GOWA_BASIC_AUTH: '',
+        GOWA_WEBHOOK_SECRET: '',
+      })
+      expect(exitCode).toBe(0)
+    }
+  })
+
+  it('worker mode boots without JWT/S3/GOWA_WEBHOOK_SECRET, but still requires GOWA_BASE_URL when gowa', () => {
+    const ok = runWithEnv({
+      ...validBase,
+      APP_MODE: 'worker',
+      JWT_SECRET: '',
+      JWT_REFRESH_SECRET: '',
+      S3_BUCKET: '',
+      S3_ACCESS_KEY_ID: '',
+      S3_SECRET_ACCESS_KEY: '',
+      GOWA_WEBHOOK_SECRET: '',
+    })
+    expect(ok.exitCode).toBe(0)
+
+    const missing = runWithEnv({
+      ...validBase,
+      APP_MODE: 'worker',
+      JWT_SECRET: '',
+      JWT_REFRESH_SECRET: '',
+      S3_BUCKET: '',
+      S3_ACCESS_KEY_ID: '',
+      S3_SECRET_ACCESS_KEY: '',
+      GOWA_BASE_URL: '',
+      GOWA_WEBHOOK_SECRET: '',
+    })
+    expect(missing.exitCode).toBe(1)
+    expect(missing.stderr).toContain('GOWA_BASE_URL is required when APP_MODE=worker')
   })
 })

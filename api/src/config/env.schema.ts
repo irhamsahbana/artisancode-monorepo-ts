@@ -1,79 +1,187 @@
 import { z } from 'zod'
 
-const whatsappProvider = (process.env.WHATSAPP_PROVIDER || 'gowa') as 'gowa' | 'noop'
+import { parseEncryptionKeys } from './encryption-keys'
 
-// Load-bearing or security-sensitive vars: a missing one here used to silently fall back to an
-// insecure default (JWT_SECRET='secret', SECRETS_ENCRYPTION_KEY='') or an empty string that fails
-// confusingly deep inside some other library (DATABASE_URL, S3 credentials). Fail loud and
-// immediately at boot instead. GOWA_* is only required when it's actually the active provider —
-// WHATSAPP_PROVIDER=noop is the intentional "no credentials needed" escape hatch for local dev.
-const requiredEnvSchema = z
-  .object({
-    APP_ENV: z.enum(['local', 'development', 'staging', 'production', 'test'], {
-      message:
-        'APP_ENV is required and must be one of: local, development, staging, production, test',
-    }),
-    APP_NAME: z.string().min(1, 'APP_NAME is required'),
-    APP_VERSION: z.string().min(1, 'APP_VERSION is required'),
-    APP_LOG_LEVEL: z.string().min(1, 'APP_LOG_LEVEL is required'),
-    APP_LOGGER: z.enum(['winston', 'pino'], {
-      message: 'APP_LOGGER is required and must be "winston" or "pino"',
-    }),
-    DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
-    JWT_SECRET: z.string().min(1, 'JWT_SECRET is required — never fall back to a shared default'),
-    JWT_REFRESH_SECRET: z.string().min(1, 'JWT_REFRESH_SECRET is required'),
-    SECRETS_ENCRYPTION_KEY: z
-      .string()
-      .regex(
-        /^[0-9a-f]{64}$/i,
-        'SECRETS_ENCRYPTION_KEY must be a 64-char hex string (generate with: openssl rand -hex 32)',
-      ),
-    S3_BUCKET: z.string().min(1, 'S3_BUCKET is required'),
-    S3_ACCESS_KEY_ID: z.string().min(1, 'S3_ACCESS_KEY_ID is required'),
-    S3_SECRET_ACCESS_KEY: z.string().min(1, 'S3_SECRET_ACCESS_KEY is required'),
-    // Only load-bearing when WHATSAPP_PROVIDER=gowa — see superRefine below.
-    // WHATSAPP_PROVIDER=noop is the intentional "no credentials needed" escape
-    // hatch for local dev, so these stay optional in the schema shape itself.
-    GOWA_BASE_URL: z.string().optional(),
-    GOWA_BASIC_AUTH: z.string().optional(),
-    GOWA_WEBHOOK_SECRET: z.string().optional(),
-  })
-  .superRefine((value, ctx) => {
-    if (whatsappProvider !== 'gowa') return
-    if (!value.GOWA_BASE_URL) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['GOWA_BASE_URL'],
-        message: 'GOWA_BASE_URL is required when WHATSAPP_PROVIDER=gowa',
-      })
-    }
-    if (!value.GOWA_BASIC_AUTH) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['GOWA_BASIC_AUTH'],
-        message: 'GOWA_BASIC_AUTH is required when WHATSAPP_PROVIDER=gowa',
-      })
-    }
-    if (!value.GOWA_WEBHOOK_SECRET) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['GOWA_WEBHOOK_SECRET'],
-        message:
-          'GOWA_WEBHOOK_SECRET is required when WHATSAPP_PROVIDER=gowa — an empty secret would accept unsigned webhooks',
-      })
-    }
-  })
+export const APP_MODES = ['server', 'worker', 'scheduler', 'cron'] as const
+export type AppMode = (typeof APP_MODES)[number]
 
-export function parseRequiredEnv() {
-  const parsed = requiredEnvSchema.safeParse(process.env)
-  if (!parsed.success) {
-    const lines = parsed.error.issues.map(
-      (issue) => `  - ${issue.path.join('.')}: ${issue.message}`,
-    )
-    console.error(`Invalid environment configuration:\n${lines.join('\n')}`)
-    process.exit(1)
-  }
-  return parsed.data
+/**
+ * Single source of truth for which environment variables are required per process role.
+ * A variable is required for a mode only if that mode's code path cannot work without it.
+ */
+export const REQUIRED_FOR = {
+  APP_MODE: ['server', 'worker', 'scheduler', 'cron'],
+  APP_ENV: ['server', 'worker', 'scheduler', 'cron'],
+  APP_NAME: ['server', 'worker', 'scheduler', 'cron'],
+  APP_VERSION: ['server', 'worker', 'scheduler', 'cron'],
+  APP_LOG_LEVEL: ['server', 'worker', 'scheduler', 'cron'],
+  APP_LOGGER: ['server', 'worker', 'scheduler', 'cron'],
+  DATABASE_URL: ['server', 'worker', 'scheduler', 'cron'],
+  ENCRYPTION_KEYS: ['server', 'worker', 'scheduler', 'cron'],
+  JWT_SECRET: ['server'],
+  JWT_REFRESH_SECRET: ['server'],
+  S3_BUCKET: ['server'],
+  S3_ACCESS_KEY_ID: ['server'],
+  S3_SECRET_ACCESS_KEY: ['server'],
+} as const satisfies Record<string, readonly AppMode[]>
+
+/** Required only when WHATSAPP_PROVIDER=gowa (WHATSAPP_PROVIDER=noop is the local-dev escape hatch). */
+export const GOWA_REQUIRED_FOR = {
+  GOWA_BASE_URL: ['server', 'worker'],
+  GOWA_BASIC_AUTH: ['server', 'worker'],
+  GOWA_WEBHOOK_SECRET: ['server'],
+} as const satisfies Record<string, readonly AppMode[]>
+
+export type RequiredEnvVar = keyof typeof REQUIRED_FOR
+export type GowaRequiredEnvVar = keyof typeof GOWA_REQUIRED_FOR
+
+export interface ParsedEnv {
+  APP_MODE: AppMode
+  APP_ENV: 'local' | 'development' | 'staging' | 'production' | 'test'
+  APP_NAME: string
+  APP_VERSION: string
+  APP_LOG_LEVEL: string
+  APP_LOGGER: 'winston' | 'pino'
+  DATABASE_URL: string
+  ENCRYPTION_KEYS: string
+  JWT_SECRET: string
+  JWT_REFRESH_SECRET: string
+  S3_BUCKET: string
+  S3_ACCESS_KEY_ID: string
+  S3_SECRET_ACCESS_KEY: string
+  GOWA_BASE_URL?: string
+  GOWA_BASIC_AUTH?: string
+  GOWA_WEBHOOK_SECRET?: string
 }
 
-export { whatsappProvider }
+export const envSchema = z
+  .record(z.string(), z.string().optional())
+  .superRefine((rawEnv, ctx) => {
+    const rawMode = rawEnv.APP_MODE?.trim()
+    if (!rawMode) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['APP_MODE'],
+        message: `APP_MODE is required and must be one of: ${APP_MODES.join(', ')}`,
+      })
+    } else if (!APP_MODES.includes(rawMode as AppMode)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['APP_MODE'],
+        message: `APP_MODE must be one of: ${APP_MODES.join(', ')}`,
+      })
+    }
+
+    const mode =
+      rawMode && APP_MODES.includes(rawMode as AppMode) ? (rawMode as AppMode) : undefined
+
+    if (mode) {
+      for (const [key, modes] of Object.entries(REQUIRED_FOR) as [
+        RequiredEnvVar,
+        readonly AppMode[],
+      ][]) {
+        if (key === 'APP_MODE') continue
+        const isRequired = modes.includes(mode)
+        const val = rawEnv[key]?.trim()
+
+        if (isRequired && !val) {
+          ctx.addIssue({
+            code: 'custom',
+            path: [key],
+            message: `${key} is required when APP_MODE=${mode}`,
+          })
+          continue
+        }
+
+        if (val) {
+          if (key === 'APP_ENV') {
+            const allowed = ['local', 'development', 'staging', 'production', 'test']
+            if (!allowed.includes(val)) {
+              ctx.addIssue({
+                code: 'custom',
+                path: [key],
+                message: `APP_ENV must be one of: ${allowed.join(', ')}`,
+              })
+            }
+          } else if (key === 'APP_LOGGER') {
+            const allowed = ['winston', 'pino']
+            if (!allowed.includes(val)) {
+              ctx.addIssue({
+                code: 'custom',
+                path: [key],
+                message: 'APP_LOGGER must be "winston" or "pino"',
+              })
+            }
+          } else if (key === 'ENCRYPTION_KEYS') {
+            try {
+              parseEncryptionKeys(val)
+            } catch (error) {
+              ctx.addIssue({
+                code: 'custom',
+                path: [key],
+                message: (error as Error).message,
+              })
+            }
+          }
+        }
+      }
+
+      const provider = (rawEnv.WHATSAPP_PROVIDER?.trim() || 'gowa') as 'gowa' | 'noop'
+      if (provider === 'gowa') {
+        for (const [key, modes] of Object.entries(GOWA_REQUIRED_FOR) as [
+          GowaRequiredEnvVar,
+          readonly AppMode[],
+        ][]) {
+          if (modes.includes(mode) && !rawEnv[key]?.trim()) {
+            ctx.addIssue({
+              code: 'custom',
+              path: [key],
+              message: `${key} is required when APP_MODE=${mode} and WHATSAPP_PROVIDER=gowa`,
+            })
+          }
+        }
+      }
+    }
+  })
+
+export function parseRequiredEnv(
+  sourceEnv: Record<string, string | undefined> = process.env,
+  exitOnError = true,
+): ParsedEnv {
+  const parsed = envSchema.safeParse(sourceEnv)
+  if (!parsed.success) {
+    const lines = parsed.error.issues.map((issue) => {
+      const p = issue.path.join('.')
+      if (issue.message.startsWith(p)) {
+        return `  - ${issue.message}`
+      }
+      return `  - ${p}: ${issue.message}`
+    })
+    console.error(`Invalid environment configuration:\n${lines.join('\n')}`)
+    if (exitOnError) {
+      process.exit(1)
+    }
+    throw new Error(`Invalid environment configuration:\n${lines.join('\n')}`)
+  }
+
+  return {
+    APP_MODE: sourceEnv.APP_MODE as AppMode,
+    APP_ENV: (sourceEnv.APP_ENV ?? 'development') as ParsedEnv['APP_ENV'],
+    APP_NAME: sourceEnv.APP_NAME ?? '',
+    APP_VERSION: sourceEnv.APP_VERSION ?? '',
+    APP_LOG_LEVEL: sourceEnv.APP_LOG_LEVEL ?? 'info',
+    APP_LOGGER: (sourceEnv.APP_LOGGER ?? 'winston') as ParsedEnv['APP_LOGGER'],
+    DATABASE_URL: sourceEnv.DATABASE_URL ?? '',
+    ENCRYPTION_KEYS: sourceEnv.ENCRYPTION_KEYS ?? '',
+    JWT_SECRET: sourceEnv.JWT_SECRET ?? '',
+    JWT_REFRESH_SECRET: sourceEnv.JWT_REFRESH_SECRET ?? '',
+    S3_BUCKET: sourceEnv.S3_BUCKET ?? '',
+    S3_ACCESS_KEY_ID: sourceEnv.S3_ACCESS_KEY_ID ?? '',
+    S3_SECRET_ACCESS_KEY: sourceEnv.S3_SECRET_ACCESS_KEY ?? '',
+    GOWA_BASE_URL: sourceEnv.GOWA_BASE_URL,
+    GOWA_BASIC_AUTH: sourceEnv.GOWA_BASIC_AUTH,
+    GOWA_WEBHOOK_SECRET: sourceEnv.GOWA_WEBHOOK_SECRET,
+  }
+}
+
+export const whatsappProvider = (process.env.WHATSAPP_PROVIDER || 'gowa') as 'gowa' | 'noop'

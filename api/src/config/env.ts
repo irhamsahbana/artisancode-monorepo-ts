@@ -1,3 +1,4 @@
+import { parseEncryptionKeys } from './encryption-keys'
 import { parseRequiredEnv, whatsappProvider } from './env.schema'
 
 const parseBoolean = (value: string | undefined, def: boolean): boolean => {
@@ -13,6 +14,7 @@ const parseNumber = (value: string | undefined, def: number): number => {
 const required = parseRequiredEnv()
 
 export const env = {
+  APP_MODE: required.APP_MODE,
   REST: {
     PORT: process.env.REST_PORT ? parseInt(process.env.REST_PORT, 10) : 3000,
   },
@@ -22,9 +24,6 @@ export const env = {
   APP_LOG_LEVEL: required.APP_LOG_LEVEL,
   APP_LOGGER: required.APP_LOGGER,
   IS_PRODUCTION: required.APP_ENV === 'production',
-  // 64-char hex string (32 bytes) — encrypts secrets at rest (e.g. SMTP/API
-  // keys in email_connections). Generate with: openssl rand -hex 32
-  SECRETS_ENCRYPTION_KEY: required.SECRETS_ENCRYPTION_KEY,
   CORS: {
     ORIGINS: (process.env.CORS_ORIGINS || '')
       .split(',')
@@ -37,8 +36,7 @@ export const env = {
     URL: required.DATABASE_URL,
     // BullMQ's Postgres backend always pins search_path via a connection startup
     // parameter, which a pooled (e.g. pgbouncer) endpoint can reject. Point it at the
-    // unpooled connection string instead; falls back to DATABASE_URL when unset
-    // (e.g. a plain Postgres that isn't behind a pooler).
+    // unpooled connection string instead; falls back to DATABASE_URL when unset.
     URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED || required.DATABASE_URL,
     POOL: {
       MAX: parseNumber(process.env.DB_POOL_MAX, 20),
@@ -57,6 +55,8 @@ export const env = {
     REFRESH_SECRET: required.JWT_REFRESH_SECRET,
     REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
+  // First key encrypts; every key decrypts (rotation). See common/encryption.ts.
+  ENCRYPTION_KEYS: parseEncryptionKeys(required.ENCRYPTION_KEYS),
   OTEL: {
     ENABLED: parseBoolean(process.env.OTEL_ENABLED, false),
     SAMPLING_RATIO: parseFloat(process.env.OTEL_SAMPLING_RATIO || '1'),
@@ -89,8 +89,7 @@ export const env = {
     BASE_URL: required.GOWA_BASE_URL || '',
     // "user:password" (matches APP_BASIC_AUTH on the gowa server)
     BASIC_AUTH: required.GOWA_BASIC_AUTH || '',
-    // Must match WHATSAPP_WEBHOOK_SECRET configured on the gowa server —
-    // verifies the X-Hub-Signature-256 header on incoming message webhooks.
+    // Must match WHATSAPP_WEBHOOK_SECRET configured on the gowa server
     WEBHOOK_SECRET: required.GOWA_WEBHOOK_SECRET || '',
   },
   S3: {

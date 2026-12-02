@@ -63,6 +63,11 @@ Test containers carry the label `jam-coffee-test=1` and `bun run test:integratio
 
 The one-time setup token is stored in-memory per API process (printed to stdout on startup when 0 non-deleted users exist). First-run setup requires a single API replica, or entering the token printed by the specific replica handling `/api/setup`.
 
+## Environment & Encryption
+
+- Required env vars per process role (`server`, `worker`, `scheduler`, `cron`) are defined in `REQUIRED_FOR` (and `GOWA_REQUIRED_FOR` when `WHATSAPP_PROVIDER=gowa`) in `src/config/env.schema.ts` and documented in `api/.env.example`. `APP_MODE` is derived from `--cmd` when omitted.
+- `ENCRYPTION_KEYS` (`<version>:<base64 32-byte key>[,...]`) replaces `SECRETS_ENCRYPTION_KEY`; the first key encrypts and all keys decrypt (`src/common/encryption.ts`). Rotate keys with `bun run secrets:rotate`.
+
 ## Documentation Index
 
 The technical details and guidelines for this project have been moved to the `docs/` directory. Please refer to them for specific instructions.
