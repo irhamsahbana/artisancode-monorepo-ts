@@ -102,4 +102,11 @@ export const env = {
     PUBLIC_BASE_URL: process.env.S3_PUBLIC_BASE_URL || '',
   },
   API_BASE_URL: process.env.API_BASE_URL || 'http://localhost:3000/api',
+  WEB_URL:
+    process.env.WEB_URL ||
+    (process.env.CORS_ORIGINS || '')
+      .split(',')
+      .map((v) => v.trim())
+      .filter(Boolean)[0] ||
+    'http://localhost:5173',
 }

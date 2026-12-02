@@ -2,6 +2,7 @@ import { AppError, ErrorCode } from '@artisancode/types'
 import { AppEnv } from '@artisancode/types'
 import { Hono } from 'hono'
 
+import { createSetupRepo } from '@/adapter/secondary/repository/setup/setup.repo'
 import { corsMiddleware } from '@/common/middlewares/cors'
 import { errorHandler } from '@/common/middlewares/error_handler'
 import { httpSpan } from '@/common/middlewares/http_span'
@@ -10,6 +11,7 @@ import { requestLogger } from '@/common/middlewares/request_logger'
 import { traceContext } from '@/common/middlewares/trace_context'
 import { env } from '@/config/env'
 import logger from '@/config/logger'
+import { createSetupUsecase } from '@/modules/setup/setup.usecase'
 import restRouter from '@/routes/rest'
 
 class RESTServer {
@@ -52,8 +54,14 @@ class RESTServer {
     })
   }
 
-  public listen() {
+  public async listen() {
     logger.info(`Server running on port ${env.REST.PORT} using ${env.APP_LOGGER} logger`)
+    try {
+      const setupUsecase = createSetupUsecase(createSetupRepo())
+      await setupUsecase.initSetupTokenIfNeeded()
+    } catch (error) {
+      logger.error('Failed to initialize setup token', { error })
+    }
   }
 }
 

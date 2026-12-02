@@ -5,14 +5,14 @@ import { db } from './client'
 
 const { roles, rolePermissions } = schema
 
-export async function upsertRole(permissionIds: string[]) {
-  const existing = await db.query.roles.findFirst({
+export async function upsertRole(permissionIds: string[], executor: typeof db = db) {
+  const existing = await executor.query.roles.findFirst({
     where: (t, { eq, and, isNull }) => and(eq(t.name, 'Admin'), isNull(t.deletedAt)),
   })
   const role =
     existing ??
     (
-      await db
+      await executor
         .insert(roles)
         .values({ name: 'Admin', description: 'Full access administrator', isSystem: true })
         .returning()
@@ -20,21 +20,21 @@ export async function upsertRole(permissionIds: string[]) {
   if (existing) {
     console.log(`  role exists: ${existing.id}`)
     if (!existing.isSystem) {
-      await db.update(roles).set({ isSystem: true }).where(eq(roles.id, existing.id))
+      await executor.update(roles).set({ isSystem: true }).where(eq(roles.id, existing.id))
     }
   } else {
     console.log(`  role created: ${role.id}`)
   }
 
   // Link all permissions to Admin (skip already-linked rows so re-runs are safe)
-  const linked = await db
+  const linked = await executor
     .select({ permissionId: rolePermissions.permissionId })
     .from(rolePermissions)
     .where(eq(rolePermissions.roleId, role.id))
   const linkedIds = new Set(linked.map((rp) => rp.permissionId))
   const toInsert = permissionIds.filter((id) => !linkedIds.has(id))
   if (toInsert.length > 0) {
-    await db
+    await executor
       .insert(rolePermissions)
       .values(toInsert.map((permissionId) => ({ roleId: role.id, permissionId })))
   }

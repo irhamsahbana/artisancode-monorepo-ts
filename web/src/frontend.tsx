@@ -12,6 +12,7 @@ import { createBrowserRouter, RouterProvider, Navigate } from "react-router";
 import { GuestRoute } from "@/components/guest-route";
 import { AppLayout } from "@/components/layout/app-layout";
 import { ProtectedRoute } from "@/components/protected-route";
+import { SetupGate } from "@/components/setup-gate";
 import { ErrorBoundary } from "@/components/shared/error-boundary";
 import { Toaster } from "@/components/ui/sonner";
 import { persister } from "@/lib/query-persister";
@@ -47,6 +48,7 @@ import { RoleForm } from "@/pages/settings/roles/role-form";
 import { RoleList } from "@/pages/settings/roles/role-list";
 import { UserList } from "@/pages/settings/users/user-list";
 import { WhatsappConnection } from "@/pages/settings/whatsapp";
+import { Setup } from "@/pages/setup";
 import { registerPwa } from "@/register-sw";
 import "./index.css";
 
@@ -54,19 +56,27 @@ const ONE_DAY_MS = 1000 * 60 * 60 * 24;
 
 const router = createBrowserRouter([
   {
-    path: "/login",
-    element: <GuestRoute />,
-    children: [{ index: true, element: <Login /> }],
-  },
-  {
     path: "/rfq",
     element: <QuotationForm />,
   },
   {
-    path: "/",
-    element: <ProtectedRoute />,
+    element: <SetupGate />,
     errorElement: <ErrorBoundary />,
     children: [
+      {
+        path: "/setup",
+        element: <Setup />,
+      },
+      {
+        path: "/login",
+        element: <GuestRoute />,
+        children: [{ index: true, element: <Login /> }],
+      },
+      {
+        path: "/",
+        element: <ProtectedRoute />,
+        errorElement: <ErrorBoundary />,
+        children: [
       {
         element: <AppLayout />,
         errorElement: <ErrorBoundary />,
@@ -108,6 +118,8 @@ const router = createBrowserRouter([
           { path: "settings/users", element: <UserList /> },
           { path: "settings/whatsapp", element: <WhatsappConnection /> },
         ],
+      },
+    ],
       },
     ],
   },

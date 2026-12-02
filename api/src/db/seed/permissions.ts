@@ -9,11 +9,11 @@ const { permissions } = schema
 const MODULE_LABELS = new Map<string, string>(PERMISSION_MODULES.map((m) => [m.key, m.label]))
 const ACTION_LABELS = new Map<string, string>(PERMISSION_ACTIONS.map((a) => [a.key, a.label]))
 
-export async function upsertPermissions() {
+export async function upsertPermissions(executor: typeof db = db) {
   const ids: string[] = []
 
   for (const name of PERMISSIONS) {
-    const existing = await db.query.permissions.findFirst({
+    const existing = await executor.query.permissions.findFirst({
       where: (t, { eq, and, isNull }) => and(eq(t.name, name), isNull(t.deletedAt)),
     })
     if (existing) {
@@ -21,7 +21,7 @@ export async function upsertPermissions() {
       continue
     }
     const [moduleKey, actionKey] = name.split('.')
-    const [row] = await db
+    const [row] = await executor
       .insert(permissions)
       .values({
         name,
