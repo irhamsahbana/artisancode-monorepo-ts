@@ -1,3 +1,4 @@
+import { resolveAppMode } from './app-mode'
 import { parseEncryptionKeys } from './encryption-keys'
 import { parseRequiredEnv, whatsappProvider } from './env.schema'
 
@@ -11,10 +12,10 @@ const parseNumber = (value: string | undefined, def: number): number => {
   return Number.isFinite(n) ? n : def
 }
 
-const required = parseRequiredEnv()
+const mode = resolveAppMode()
+const required = parseRequiredEnv(mode)
 
 export const env = {
-  APP_MODE: required.APP_MODE,
   REST: {
     PORT: process.env.REST_PORT ? parseInt(process.env.REST_PORT, 10) : 3000,
   },

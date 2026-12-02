@@ -3,16 +3,16 @@
 The API image (built from `api/Dockerfile`) runs as **three separate Dokploy
 applications**, all from the same image/build — only the start command and
 env vars differ per app. There's no per-process Dockerfile; process
-selection happens at container-start time via the required `APP_MODE` env var (see
+selection happens at container-start time via the required `--mode` CLI flag (see
 [Architecture § Process Split](architecture.md#process-split)).
 
-| Dokploy app        | `APP_MODE`  | Always-on? | Exposes a port? |
-| ------------------ | ----------- | ---------- | ---------------- |
-| `crm-wika-api`      | `server`    | yes | yes — `3002`, domain-mapped |
-| `crm-wika-worker`    | `worker`    | yes | no |
-| `crm-wika-scheduler` | `scheduler` | yes | no |
+| Dokploy app          | `--mode`    | Always-on? | Exposes a port?             |
+| -------------------- | ----------- | ---------- | --------------------------- |
+| `crm-wika-api`       | `server`    | yes        | yes — `3002`, domain-mapped |
+| `crm-wika-worker`    | `worker`    | yes        | no                          |
+| `crm-wika-scheduler` | `scheduler` | yes        | no                          |
 
-`APP_MODE=cron` with `--task=<name>` (run-once) is *not* deployed as a standing
+`--mode=cron` with `--task=<name>` (run-once) is *not* deployed as a standing
 Dokploy app — it's meant to be triggered by Dokploy's own **Schedule**
 feature against this same image, for tasks that should run once and exit
 rather than stay resident. Currently the only wired task is
@@ -23,25 +23,25 @@ task for genuinely one-off/ad-hoc triggers.
 
 ## Start commands
 
-The Dockerfile's default `CMD` runs migrations then boots `src/index.ts`, which
-reads `APP_MODE` from the container environment:
+The Dockerfile's default `CMD` runs migrations then boots `src/index.ts` with
+`--mode=server`:
 
 ```sh
-sh -c "bun run drizzle:migrate && bun --preload ./src/otel.ts src/index.ts"
+sh -c "bun run drizzle:migrate && bun --preload ./src/otel.ts src/index.ts --mode=server"
 ```
 
-Only `crm-wika-api` (`APP_MODE=server`) should keep this default — it's the one
-place migrations run on boot. For `worker` and `scheduler`, set `APP_MODE=worker`
-or `APP_MODE=scheduler` in Dokploy's container environment and override Dokploy's
-**Custom Start Command** to skip the migration step (avoids two processes racing
-migrations; do **not** pass `--cmd`):
+Only `crm-wika-api` (`--mode=server`) should keep this default — it's the one
+place migrations run on boot. For `worker` and `scheduler`, override Dokploy's
+**Custom Start Command** to pass `--mode=worker` or `--mode=scheduler` and skip
+the migration step (avoids two processes racing migrations; do **not** pass
+`--cmd`):
 
 ```sh
-# crm-wika-worker (with APP_MODE=worker)
-bun --preload ./src/otel.ts src/index.ts
+# crm-wika-worker
+bun --preload ./src/otel.ts src/index.ts --mode=worker
 
-# crm-wika-scheduler (with APP_MODE=scheduler)
-bun --preload ./src/otel.ts src/index.ts
+# crm-wika-scheduler
+bun --preload ./src/otel.ts src/index.ts --mode=scheduler
 ```
 
 ## Environment variables per app

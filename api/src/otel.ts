@@ -1,6 +1,10 @@
 import { startTelemetry } from '@artisancode/observability'
 
-import { env } from '@/config/env'
+import { resolveAppMode } from '@/config/app-mode'
+
+resolveAppMode()
+
+const { env } = await import('@/config/env')
 
 await startTelemetry({
   enabled: env.OTEL.ENABLED,

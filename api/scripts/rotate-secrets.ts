@@ -9,15 +9,15 @@ import {
   createSecretCipher,
   customerFieldContext,
   systemMailPasswordContext,
-} from '../src/common/encryption'
+} from '../src/common/secret-cipher'
 import { rotateSecrets, type SecretColumn } from '../src/common/secret-rotation'
-import { env } from '../src/config/env'
+import { loadScriptEnv } from '../src/config/script-env'
 import { contacts, customers, systemMailSettings } from '../src/db/schema'
-import { client, db } from '../src/db/seed/client'
 
+import type { db as seedDb } from '../src/db/seed/client'
 import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core'
 
-type DbClient = typeof db
+type DbClient = typeof seedDb
 
 function columnEntry(
   dbClient: DbClient,
@@ -184,6 +184,11 @@ export function buildSecretColumns(dbClient: DbClient): SecretColumn[] {
 }
 
 if (import.meta.main) {
+  if (process.argv.includes('--help') || process.argv.includes('-h')) {
+    console.log('Usage: bun run secrets:rotate [--dry-run] [--batch-size=100]')
+    process.exit(0)
+  }
+
   const dryRun = process.argv.includes('--dry-run')
   const batchArg = process.argv.find((a) => a.startsWith('--batch-size='))
   const batchSize = batchArg ? Number(batchArg.split('=')[1]) : 100
@@ -192,7 +197,9 @@ if (import.meta.main) {
     process.exit(1)
   }
 
-  const cipher = createSecretCipher(env.ENCRYPTION_KEYS)
+  const { ENCRYPTION_KEYS } = loadScriptEnv({ requireEncryptionKeys: true })
+  const { client, db } = await import('../src/db/seed/client')
+  const cipher = createSecretCipher(ENCRYPTION_KEYS)
   console.log(
     `Active key version: ${cipher.activeVersion}${dryRun ? ' (dry run, nothing is written)' : ''}`,
   )

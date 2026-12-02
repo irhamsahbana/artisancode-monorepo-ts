@@ -1,7 +1,10 @@
 // Test preload (see bunfig.toml): dummy values for the required env vars so unit tests can import
 // modules that read `@/config/env` without a real .env file. Never used outside `bun test`.
+if (!Bun.argv.some((arg) => arg === '--mode' || arg.startsWith('--mode='))) {
+  Bun.argv.push('--mode=server')
+}
+
 const defaults: Record<string, string> = {
-  APP_MODE: 'server',
   APP_ENV: 'test',
   APP_NAME: 'crm-wika-api-test',
   APP_VERSION: '0.0.0-test',

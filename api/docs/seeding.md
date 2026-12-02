@@ -19,10 +19,10 @@ Transactional/demo data (customers, contacts, ratings, quotations, broadcasts) a
 ## Run
 
 ```bash
-APP_MODE=server DATABASE_URL=postgres://... bun src/db/seed/index.ts
+DATABASE_URL=postgres://... bun src/db/seed/index.ts
 ```
 
-Seeding requires `APP_MODE` to be set (normally loaded from `api/.env`). Run after `bun run drizzle:migrate` on a fresh database.
+Seeding does not require `--mode` (it only needs `DATABASE_URL`, normally loaded from `api/.env`). Run after `bun run drizzle:migrate` on a fresh database.
 
 `index.ts` truncates all tables first. To add only the areas to an existing database (idempotent, no truncate):
 

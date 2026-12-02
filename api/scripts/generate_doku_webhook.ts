@@ -1,11 +1,9 @@
 import crypto from 'crypto'
 
-import { env } from '../src/config/env'
-
-
 const main = () => {
-  const secretKey = env.DOKU.SECRET_KEY || 'SK-TEST'
-  const clientId = env.DOKU.CLIENT_ID || 'MCH-TEST'
+  const secretKey = process.env.DOKU_SECRET_KEY || 'SK-TEST'
+  const clientId = process.env.DOKU_CLIENT_ID || 'MCH-TEST'
+  const port = process.env.REST_PORT || '3000'
   const requestId = crypto.randomUUID()
   const timestamp = new Date().toISOString().slice(0, 19) + 'Z'
   const targetPath = '/api/webhooks/doku'
@@ -42,7 +40,7 @@ const main = () => {
     'HMACSHA256=' + crypto.createHmac('sha256', secretKey).update(component).digest('base64')
 
   console.log('--- DOKU Webhook Test Data ---')
-  console.log(`URL: http://localhost:${env.REST.PORT}${targetPath}`)
+  console.log(`URL: http://localhost:${port}${targetPath}`)
   console.log('Headers:')
   console.log(`Client-Id: ${clientId}`)
   console.log(`Request-Id: ${requestId}`)
@@ -53,7 +51,7 @@ const main = () => {
 
   console.log('\n--- CURL Command ---')
   console.log(
-    `curl -X POST http://localhost:${env.REST.PORT}${targetPath} \\
+    `curl -X POST http://localhost:${port}${targetPath} \\
   -H "Client-Id: ${clientId}" \\
   -H "Request-Id: ${requestId}" \\
   -H "Request-Timestamp: ${timestamp}" \\

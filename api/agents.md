@@ -65,7 +65,7 @@ The one-time setup token is stored in-memory per API process (printed to stdout 
 
 ## Environment & Encryption
 
-- Required env vars per process role (`server`, `worker`, `scheduler`, `cron`) are defined in `REQUIRED_FOR` (and `GOWA_REQUIRED_FOR` when `WHATSAPP_PROVIDER=gowa`) in `src/config/env.schema.ts` and documented in `api/.env.example`. `APP_MODE` is required and selects the process role.
+- Required env vars per process role (`server`, `worker`, `scheduler`, `cron`) are defined in `REQUIRED_FOR` (and `GOWA_REQUIRED_FOR` when `WHATSAPP_PROVIDER=gowa`) in `src/config/env.schema.ts` and documented in `api/.env.example`. The required `--mode=<server|worker|scheduler|cron>` CLI flag (`src/config/app-mode.ts`) selects the process role; standalone CLI scripts (`seed`, `secrets:rotate`, `change_user_credentials`) use `loadScriptEnv` (`src/config/script-env.ts`) and do not require `--mode`.
 - `ENCRYPTION_KEYS` (`<version>:<base64 32-byte key>[,...]`) replaces `SECRETS_ENCRYPTION_KEY`; required only for `server` and `worker` modes (`scheduler` and `cron` do not encrypt/decrypt). The first key encrypts and all keys decrypt (`src/common/encryption.ts`). Rotate keys with `bun run secrets:rotate`.
 - **Encrypted columns at rest** (AES-256-GCM, per-row+column AAD via `systemMailPasswordContext` / `contactFieldContext` / `customerFieldContext`):
   - `system_mail_settings`: `encrypted_password`

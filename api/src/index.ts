@@ -1,12 +1,17 @@
 import { parseArgs } from 'util'
 
-import { env } from '@/config/env'
+import { resolveAppMode } from '@/config/app-mode'
 
-// APP_MODE=server|worker|scheduler|cron: run API, queue worker,
+// Resolve --mode before importing env or any module that validates env vars.
+const mode = resolveAppMode()
+await import('@/config/env')
+
+// --mode=<server|worker|scheduler|cron>: run API, queue worker,
 // in-process recurring scheduler, or run-once cron tasks (--task=<name>).
 const { values } = parseArgs({
   args: Bun.argv,
   options: {
+    mode: { type: 'string' },
     task: { type: 'string' },
   },
   strict: true,
@@ -14,7 +19,7 @@ const { values } = parseArgs({
 })
 
 async function main(): Promise<void> {
-  switch (env.APP_MODE) {
+  switch (mode) {
     case 'server': {
       const { default: App } = await import('./bin/app')
       new App()

@@ -2,15 +2,15 @@ import { z } from 'zod'
 
 import { parseEncryptionKeys } from './encryption-keys'
 
-export const APP_MODES = ['server', 'worker', 'scheduler', 'cron'] as const
-export type AppMode = (typeof APP_MODES)[number]
+import type { AppMode } from './app-mode'
+
+export { APP_MODES, type AppMode } from './app-mode'
 
 /**
  * Single source of truth for which environment variables are required per process role.
  * A variable is required for a mode only if that mode's code path cannot work without it.
  */
 export const REQUIRED_FOR = {
-  APP_MODE: ['server', 'worker', 'scheduler', 'cron'],
   APP_ENV: ['server', 'worker', 'scheduler', 'cron'],
   APP_NAME: ['server', 'worker', 'scheduler', 'cron'],
   APP_VERSION: ['server', 'worker', 'scheduler', 'cron'],
@@ -36,7 +36,6 @@ export type RequiredEnvVar = keyof typeof REQUIRED_FOR
 export type GowaRequiredEnvVar = keyof typeof GOWA_REQUIRED_FOR
 
 export interface ParsedEnv {
-  APP_MODE: AppMode
   APP_ENV: 'local' | 'development' | 'staging' | 'production' | 'test'
   APP_NAME: string
   APP_VERSION: string
@@ -54,30 +53,12 @@ export interface ParsedEnv {
   GOWA_WEBHOOK_SECRET?: string
 }
 
-export const envSchema = z.record(z.string(), z.string().optional()).superRefine((rawEnv, ctx) => {
-  const rawMode = rawEnv.APP_MODE?.trim()
-  if (!rawMode) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['APP_MODE'],
-      message: `APP_MODE is required and must be one of: ${APP_MODES.join(', ')}`,
-    })
-  } else if (!APP_MODES.includes(rawMode as AppMode)) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['APP_MODE'],
-      message: `APP_MODE must be one of: ${APP_MODES.join(', ')}`,
-    })
-  }
-
-  const mode = rawMode && APP_MODES.includes(rawMode as AppMode) ? (rawMode as AppMode) : undefined
-
-  if (mode) {
+export function createEnvSchema(mode: AppMode) {
+  return z.record(z.string(), z.string().optional()).superRefine((rawEnv, ctx) => {
     for (const [key, modes] of Object.entries(REQUIRED_FOR) as [
       RequiredEnvVar,
       readonly AppMode[],
     ][]) {
-      if (key === 'APP_MODE') continue
       const isRequired = modes.includes(mode)
       const val = rawEnv[key]?.trim()
 
@@ -85,7 +66,7 @@ export const envSchema = z.record(z.string(), z.string().optional()).superRefine
         ctx.addIssue({
           code: 'custom',
           path: [key],
-          message: `${key} is required when APP_MODE=${mode}`,
+          message: `${key} is required for --mode=${mode}`,
         })
         continue
       }
@@ -133,19 +114,20 @@ export const envSchema = z.record(z.string(), z.string().optional()).superRefine
           ctx.addIssue({
             code: 'custom',
             path: [key],
-            message: `${key} is required when APP_MODE=${mode} and WHATSAPP_PROVIDER=gowa`,
+            message: `${key} is required for --mode=${mode} and WHATSAPP_PROVIDER=gowa`,
           })
         }
       }
     }
-  }
-})
+  })
+}
 
 export function parseRequiredEnv(
+  mode: AppMode,
   sourceEnv: Record<string, string | undefined> = process.env,
   exitOnError = true,
 ): ParsedEnv {
-  const parsed = envSchema.safeParse(sourceEnv)
+  const parsed = createEnvSchema(mode).safeParse(sourceEnv)
   if (!parsed.success) {
     const lines = parsed.error.issues.map((issue) => {
       const p = issue.path.join('.')
@@ -162,7 +144,6 @@ export function parseRequiredEnv(
   }
 
   return {
-    APP_MODE: sourceEnv.APP_MODE as AppMode,
     APP_ENV: (sourceEnv.APP_ENV ?? 'development') as ParsedEnv['APP_ENV'],
     APP_NAME: sourceEnv.APP_NAME ?? '',
     APP_VERSION: sourceEnv.APP_VERSION ?? '',

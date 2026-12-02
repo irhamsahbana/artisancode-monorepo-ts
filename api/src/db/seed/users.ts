@@ -3,7 +3,7 @@ import crypto from 'crypto'
 import { normalizePhoneDigits } from '@artisancode/phone'
 import { eq } from 'drizzle-orm'
 
-import { hashPassword } from '@/common/encryption'
+import { hashPassword } from '@/common/password'
 
 import * as schema from '../schema'
 import { db } from './client'

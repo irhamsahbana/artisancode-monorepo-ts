@@ -1,6 +1,6 @@
 import { and, eq, ilike, isNull, ne, or, sql } from 'drizzle-orm'
 
-import { hashPassword } from '../../src/common/encryption'
+import { hashPassword } from '../../src/common/password'
 import { users } from '../../src/db/schema'
 import { client, db } from '../../src/db/seed/client'
 
