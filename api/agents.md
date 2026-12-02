@@ -44,7 +44,7 @@ Postgres stores columns in the order the Drizzle table lists them, and `drizzle:
 4. Business data, one group per concept with a short comment above it.
 5. Event timestamps, then `...timestamps` (`created_at`, `updated_at`) last.
 
-A new column goes into its logical group in the Drizzle schema definition for readability, while Postgres appends new columns at the end of existing tables during incremental migrations (do not regenerate the baseline `0000_init` migration).
+Put new columns in their logical group in the Drizzle schema definition for readability, and squash schema changes into the baseline `0000_init` migration (delete `drizzle/migrations/` and run `bun run drizzle:generate --name init`, preserving any hand-written SQL).
 
 ## Integration Tests (Podman / Docker)
 

@@ -15,8 +15,12 @@ Monorepo (Turborepo + Bun): `api/` (Hono + Drizzle), `web/` (React + Vite), shar
 
 ## Migrations
 
-- Generate schema changes via `bun run drizzle:generate` and apply with `bun run drizzle:migrate`.
-- Ask the owner before editing, deleting, or regenerating existing migrations in `api/drizzle/migrations/`.
+**Pre-production (no real data yet):**
+
+- Keep a single baseline migration `api/drizzle/migrations/0000_init.sql`.
+- Squash every schema change into `0000_init`: delete `api/drizzle/migrations/` and regenerate (`bun run drizzle:generate --name init`), carrying over any hand-written SQL (extensions, triggers, custom indexes, seed statements) from the previous `0000_init.sql`.
+- Local and deployed databases are reset and re-migrated from scratch; do not write backward-compatible code, dual-reads, fallbacks for removed env vars, or data backfills.
+- This rule ends when the owner declares production data exists; from then on, migrations become incremental.
 
 ## Web: dialogs are `SheetBase`
 
