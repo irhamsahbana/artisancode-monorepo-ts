@@ -1,5 +1,8 @@
+import { applyAppMode } from './app-mode'
 import { parseEncryptionKeys } from './encryption-keys'
 import { parseRequiredEnv, whatsappProvider } from './env.schema'
+
+applyAppMode()
 
 const parseBoolean = (value: string | undefined, def: boolean): boolean => {
   if (value === undefined) return def

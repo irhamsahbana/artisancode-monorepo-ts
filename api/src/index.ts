@@ -1,28 +1,20 @@
 import { parseArgs } from 'util'
 
+import { applyAppMode } from '@/config/app-mode'
+
 // --cmd=server|worker|scheduler|cron or APP_MODE: run API, queue worker,
 // in-process recurring scheduler, or run-once cron tasks (--task=<name>).
+const mode = applyAppMode()
+
 const { values } = parseArgs({
   args: Bun.argv,
   options: {
-    cmd: {
-      type: 'string',
-    },
-    task: {
-      type: 'string',
-    },
+    cmd: { type: 'string' },
+    task: { type: 'string' },
   },
   strict: true,
   allowPositionals: true,
 })
-
-const envMode = process.env.APP_MODE?.trim()
-if (values.cmd && envMode && values.cmd !== envMode) {
-  console.error(`Conflicting mode: --cmd=${values.cmd} but APP_MODE=${envMode}`)
-  process.exit(1)
-}
-const mode = values.cmd || envMode || 'server'
-process.env.APP_MODE = mode
 
 async function main(): Promise<void> {
   switch (mode) {
