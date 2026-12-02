@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IRatingRepo } from '@/contracts/rating.contract'
 import { customerRatings } from '@/db/schema'
 import * as Entity from '@/entities/rating.entity'
@@ -29,8 +31,8 @@ export function createRatingRepo(): IRatingRepo {
   const deps: RatingRepoDeps = { toEntity }
 
   return {
-    create: (req) => createRating(deps, req),
-    findList: (req) => findRatingList(deps, req),
+    create: (req) => withSpan('RatingRepo.create', () => createRating(deps, req)),
+    findList: (req) => withSpan('RatingRepo.findList', () => findRatingList(deps, req)),
   }
 }
 

@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IProductRepo } from '@/contracts/product.contract'
 import { products } from '@/db/schema'
 import * as Entity from '@/entities/product.entity'
@@ -26,10 +28,10 @@ export function createProductRepo(): IProductRepo {
   const deps: ProductRepoDeps = { toEntity }
 
   return {
-    create: (req) => createProduct(deps, req),
-    findList: (req) => findProductList(deps, req),
-    update: (req) => updateProduct(deps, req),
-    delete: (id) => deleteProduct(id),
+    create: (req) => withSpan('ProductRepo.create', () => createProduct(deps, req)),
+    findList: (req) => withSpan('ProductRepo.findList', () => findProductList(deps, req)),
+    update: (req) => withSpan('ProductRepo.update', () => updateProduct(deps, req)),
+    delete: (id) => withSpan('ProductRepo.delete', () => deleteProduct(id)),
   }
 }
 

@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { ICategoryRepo } from '@/contracts/category.contract'
 import { categories } from '@/db/schema'
 import * as Entity from '@/entities/category.entity'
@@ -29,11 +31,11 @@ export function createCategoryRepo(): ICategoryRepo {
   const deps: CategoryRepoDeps = { toEntity }
 
   return {
-    create: (req) => createCategory(deps, req),
-    update: (req) => updateCategory(deps, req),
-    delete: (id) => deleteCategory(id),
-    findById: (id) => findCategoryById(deps, id),
-    findList: (req) => findCategoryList(deps, req),
+    create: (req) => withSpan('CategoryRepo.create', () => createCategory(deps, req)),
+    update: (req) => withSpan('CategoryRepo.update', () => updateCategory(deps, req)),
+    delete: (id) => withSpan('CategoryRepo.delete', () => deleteCategory(id)),
+    findById: (id) => withSpan('CategoryRepo.findById', () => findCategoryById(deps, id)),
+    findList: (req) => withSpan('CategoryRepo.findList', () => findCategoryList(deps, req)),
   }
 }
 

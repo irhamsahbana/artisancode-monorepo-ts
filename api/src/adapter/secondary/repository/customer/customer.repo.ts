@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { ICustomerRepo } from '@/contracts/customer.contract'
 import { customers } from '@/db/schema'
 import * as Entity from '@/entities/customer.entity'
@@ -46,12 +48,13 @@ export function createCustomerRepo(): ICustomerRepo {
   const deps: CustomerRepoDeps = { toEntity }
 
   return {
-    create: (req) => createCustomer(deps, req),
-    createMany: (reqs) => createCustomers(deps, reqs),
-    findById: (id) => findCustomerById(deps, id),
-    findList: (req) => findCustomerList(deps, req),
-    update: (req) => updateCustomer(deps, req),
-    delete: (id) => deleteCustomer(id),
-    findCustomersByNames: (names) => findCustomersByNames(deps, names),
+    create: (req) => withSpan('CustomerRepo.create', () => createCustomer(deps, req)),
+    createMany: (reqs) => withSpan('CustomerRepo.createMany', () => createCustomers(deps, reqs)),
+    findById: (id) => withSpan('CustomerRepo.findById', () => findCustomerById(deps, id)),
+    findList: (req) => withSpan('CustomerRepo.findList', () => findCustomerList(deps, req)),
+    update: (req) => withSpan('CustomerRepo.update', () => updateCustomer(deps, req)),
+    delete: (id) => withSpan('CustomerRepo.delete', () => deleteCustomer(id)),
+    findCustomersByNames: (names) =>
+      withSpan('CustomerRepo.findCustomersByNames', () => findCustomersByNames(deps, names)),
   }
 }

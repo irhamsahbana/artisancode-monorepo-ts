@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IBusinessProfileRepo } from '@/contracts/business_profile.contract'
 import { businessProfiles } from '@/db/schema'
 import * as Entity from '@/entities/business_profile.entity'
@@ -27,8 +29,9 @@ export function createBusinessProfileRepo(): IBusinessProfileRepo {
   const deps: BusinessProfileRepoDeps = { toEntity }
 
   return {
-    find: () => findBusinessProfile(deps),
-    update: (req) => updateBusinessProfile(deps, req),
+    find: () => withSpan('BusinessProfileRepo.find', () => findBusinessProfile(deps)),
+    update: (req) =>
+      withSpan('BusinessProfileRepo.update', () => updateBusinessProfile(deps, req)),
   }
 }
 

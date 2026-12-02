@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IUomRepo, IUomUsecase } from '@/contracts/uom.contract'
 
 import { createConversion } from './uom.usecase/create-conversion'
@@ -17,14 +19,18 @@ export function createUomUsecase(repo: IUomRepo): IUomUsecase {
   const deps: UomUsecaseDeps = { repo }
 
   return {
-    createUom: (req) => createUom(deps, req),
-    findUomList: (req) => findUomList(deps, req),
-    updateUom: (req) => updateUom(deps, req),
-    deleteUom: (id) => deleteUom(deps, id),
-    createConversion: (req) => createConversion(deps, req),
-    findConversionList: (req) => findConversionList(deps, req),
-    updateConversion: (req) => updateConversion(deps, req),
-    deleteConversion: (id) => deleteConversion(deps, id),
+    createUom: (req) => withSpan('UomUsecase.createUom', () => createUom(deps, req)),
+    findUomList: (req) => withSpan('UomUsecase.findUomList', () => findUomList(deps, req)),
+    updateUom: (req) => withSpan('UomUsecase.updateUom', () => updateUom(deps, req)),
+    deleteUom: (id) => withSpan('UomUsecase.deleteUom', () => deleteUom(deps, id)),
+    createConversion: (req) =>
+      withSpan('UomUsecase.createConversion', () => createConversion(deps, req)),
+    findConversionList: (req) =>
+      withSpan('UomUsecase.findConversionList', () => findConversionList(deps, req)),
+    updateConversion: (req) =>
+      withSpan('UomUsecase.updateConversion', () => updateConversion(deps, req)),
+    deleteConversion: (id) =>
+      withSpan('UomUsecase.deleteConversion', () => deleteConversion(deps, id)),
   }
 }
 

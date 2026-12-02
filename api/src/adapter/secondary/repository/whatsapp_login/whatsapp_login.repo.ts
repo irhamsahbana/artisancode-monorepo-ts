@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IWhatsAppLoginRepo } from '@/contracts/whatsapp_login.contract'
 import { whatsappLoginRequests } from '@/db/schema'
 import * as Entity from '@/entities/whatsapp_login.entity'
@@ -29,11 +31,18 @@ export function createWhatsAppLoginRepo(): IWhatsAppLoginRepo {
   const deps: WhatsAppLoginRepoDeps = { toEntity }
 
   return {
-    create: (req) => createWhatsAppLoginRequest(deps, req),
-    findById: (id) => findWhatsAppLoginById(deps, id),
-    findByConfirmToken: (token) => findWhatsAppLoginByConfirmToken(deps, token),
-    markVerified: (id) => markWhatsAppLoginVerified(deps, id),
-    markConsumed: (id) => markWhatsAppLoginConsumed(deps, id),
+    create: (req) =>
+      withSpan('WhatsAppLoginRepo.create', () => createWhatsAppLoginRequest(deps, req)),
+    findById: (id) =>
+      withSpan('WhatsAppLoginRepo.findById', () => findWhatsAppLoginById(deps, id)),
+    findByConfirmToken: (token) =>
+      withSpan('WhatsAppLoginRepo.findByConfirmToken', () =>
+        findWhatsAppLoginByConfirmToken(deps, token),
+      ),
+    markVerified: (id) =>
+      withSpan('WhatsAppLoginRepo.markVerified', () => markWhatsAppLoginVerified(deps, id)),
+    markConsumed: (id) =>
+      withSpan('WhatsAppLoginRepo.markConsumed', () => markWhatsAppLoginConsumed(deps, id)),
   }
 }
 

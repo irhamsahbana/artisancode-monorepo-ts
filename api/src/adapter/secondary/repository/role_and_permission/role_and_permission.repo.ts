@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IRoleAndPermissionRepo } from '@/contracts/role_and_permission.contract'
 import { permissions, roles } from '@/db/schema'
 import * as Entity from '@/entities/role.entity'
@@ -52,13 +54,21 @@ export function createRoleAndPermissionRepo(): IRoleAndPermissionRepo {
   const deps: RoleAndPermissionRepoDeps = { toRoleEntity, toPermissionEntity }
 
   return {
-    createRole: (req) => createRole(deps, req),
-    findRoleList: (req) => findRoleList(deps, req),
-    findRoleById: (id) => findRoleById(deps, id),
-    updateRole: (req) => updateRole(deps, req),
-    deleteRole: (id) => deleteRole(id),
-    findPermissionList: (req) => findPermissionList(deps, req),
-    findPermissionNamesByRoleId: (roleId) => findPermissionNamesByRoleId(roleId),
+    createRole: (req) =>
+      withSpan('RoleAndPermissionRepo.createRole', () => createRole(deps, req)),
+    findRoleList: (req) =>
+      withSpan('RoleAndPermissionRepo.findRoleList', () => findRoleList(deps, req)),
+    findRoleById: (id) =>
+      withSpan('RoleAndPermissionRepo.findRoleById', () => findRoleById(deps, id)),
+    updateRole: (req) =>
+      withSpan('RoleAndPermissionRepo.updateRole', () => updateRole(deps, req)),
+    deleteRole: (id) => withSpan('RoleAndPermissionRepo.deleteRole', () => deleteRole(id)),
+    findPermissionList: (req) =>
+      withSpan('RoleAndPermissionRepo.findPermissionList', () => findPermissionList(deps, req)),
+    findPermissionNamesByRoleId: (roleId) =>
+      withSpan('RoleAndPermissionRepo.findPermissionNamesByRoleId', () =>
+        findPermissionNamesByRoleId(roleId),
+      ),
   }
 }
 

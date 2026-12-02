@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IQuotationRepo, IQuotationUsecase } from '@/contracts/quotation.contract'
 import * as Entity from '@/entities/quotation.entity'
 
@@ -22,11 +24,13 @@ export function createQuotationUsecase(repo: IQuotationRepo): IQuotationUsecase 
   const deps: QuotationUsecaseDeps = { repo }
 
   return {
-    create: (req) => createQuotation(deps, req),
-    findById: (id) => findQuotationById(deps, id),
-    findList: (req) => findQuotationList(deps, req),
-    updateStatus: (req) => updateQuotationStatus(deps, req),
-    assignProject: (req) => assignProject(deps, req),
+    create: (req) => withSpan('QuotationUsecase.create', () => createQuotation(deps, req)),
+    findById: (id) => withSpan('QuotationUsecase.findById', () => findQuotationById(deps, id)),
+    findList: (req) => withSpan('QuotationUsecase.findList', () => findQuotationList(deps, req)),
+    updateStatus: (req) =>
+      withSpan('QuotationUsecase.updateStatus', () => updateQuotationStatus(deps, req)),
+    assignProject: (req) =>
+      withSpan('QuotationUsecase.assignProject', () => assignProject(deps, req)),
   }
 }
 

@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IBirthdayGreetingRepo } from '@/contracts/birthday_greeting.contract'
 import { birthdayGreetingLogs, birthdayGreetingSettings } from '@/db/schema'
 import * as Entity from '@/entities/birthday_greeting.entity'
@@ -45,10 +47,15 @@ export function createBirthdayGreetingRepo(): IBirthdayGreetingRepo {
   }
 
   return {
-    find: () => findBirthdayGreeting(deps),
-    update: (req) => updateBirthdayGreeting(deps, req),
-    findLogs: () => findBirthdayGreetingLogs(deps),
-    recordSend: (recipientLogs) => recordBirthdayGreetingSend(deps, recipientLogs),
+    find: () => withSpan('BirthdayGreetingRepo.find', () => findBirthdayGreeting(deps)),
+    update: (req) =>
+      withSpan('BirthdayGreetingRepo.update', () => updateBirthdayGreeting(deps, req)),
+    findLogs: () =>
+      withSpan('BirthdayGreetingRepo.findLogs', () => findBirthdayGreetingLogs(deps)),
+    recordSend: (recipientLogs) =>
+      withSpan('BirthdayGreetingRepo.recordSend', () =>
+        recordBirthdayGreetingSend(deps, recipientLogs),
+      ),
   }
 }
 

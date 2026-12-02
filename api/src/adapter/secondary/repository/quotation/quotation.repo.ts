@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IQuotationRepo } from '@/contracts/quotation.contract'
 import { quotations } from '@/db/schema'
 import * as Entity from '@/entities/quotation.entity'
@@ -37,11 +39,13 @@ export function createQuotationRepo(): IQuotationRepo {
   const deps: QuotationRepoDeps = { toEntity }
 
   return {
-    create: (req) => createQuotation(deps, req),
-    findById: (id) => findQuotationById(deps, id),
-    findList: (req) => findQuotationList(deps, req),
-    updateStatus: (id, status) => updateQuotationStatus(deps, id, status),
-    assignProject: (req) => assignProject(deps, req),
+    create: (req) => withSpan('QuotationRepo.create', () => createQuotation(deps, req)),
+    findById: (id) => withSpan('QuotationRepo.findById', () => findQuotationById(deps, id)),
+    findList: (req) => withSpan('QuotationRepo.findList', () => findQuotationList(deps, req)),
+    updateStatus: (id, status) =>
+      withSpan('QuotationRepo.updateStatus', () => updateQuotationStatus(deps, id, status)),
+    assignProject: (req) =>
+      withSpan('QuotationRepo.assignProject', () => assignProject(deps, req)),
   }
 }
 

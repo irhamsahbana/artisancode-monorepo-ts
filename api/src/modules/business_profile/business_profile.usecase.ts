@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import {
   IBusinessProfileRepo,
   IBusinessProfileUsecase,
@@ -14,8 +16,9 @@ export function createBusinessProfileUsecase(repo: IBusinessProfileRepo): IBusin
   const deps: BusinessProfileUsecaseDeps = { repo }
 
   return {
-    find: () => findBusinessProfile(deps),
-    update: (req) => updateBusinessProfile(deps, req),
+    find: () => withSpan('BusinessProfileUsecase.find', () => findBusinessProfile(deps)),
+    update: (req) =>
+      withSpan('BusinessProfileUsecase.update', () => updateBusinessProfile(deps, req)),
   }
 }
 

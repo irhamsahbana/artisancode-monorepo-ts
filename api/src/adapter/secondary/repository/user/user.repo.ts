@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IUserRepo } from '@/contracts/user.contract'
 import { users } from '@/db/schema'
 import * as Entity from '@/entities/user.entity'
@@ -26,16 +28,19 @@ export function createUserRepo(): IUserRepo {
   const deps: UserRepoDeps = { toEntity }
 
   return {
-    create: (req) => createUser(deps, req),
+    create: (req) => withSpan('UserRepo.create', () => createUser(deps, req)),
 
-    checkExistingUser: (username, email) => checkExistingUser(username, email),
-    findList: (req) => findUserList(deps, req),
-    findById: (id) => findUserById(deps, id),
-    findByUsername: (username) => findUserByUsername(deps, username),
-    findByPhone: (phone) => findUserByPhone(deps, phone),
-    findByUsernameForLogin: (username) => findUserByUsernameForLogin(username),
-    update: (req) => updateUser(deps, req),
-    delete: (id) => deleteUser(id),
+    checkExistingUser: (username, email) =>
+      withSpan('UserRepo.checkExistingUser', () => checkExistingUser(username, email)),
+    findList: (req) => withSpan('UserRepo.findList', () => findUserList(deps, req)),
+    findById: (id) => withSpan('UserRepo.findById', () => findUserById(deps, id)),
+    findByUsername: (username) =>
+      withSpan('UserRepo.findByUsername', () => findUserByUsername(deps, username)),
+    findByPhone: (phone) => withSpan('UserRepo.findByPhone', () => findUserByPhone(deps, phone)),
+    findByUsernameForLogin: (username) =>
+      withSpan('UserRepo.findByUsernameForLogin', () => findUserByUsernameForLogin(username)),
+    update: (req) => withSpan('UserRepo.update', () => updateUser(deps, req)),
+    delete: (id) => withSpan('UserRepo.delete', () => deleteUser(id)),
   }
 }
 

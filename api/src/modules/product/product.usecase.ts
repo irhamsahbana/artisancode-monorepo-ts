@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IProductRepo, IProductUsecase } from '@/contracts/product.contract'
 
 import { createProduct } from './product.usecase/create'
@@ -13,10 +15,10 @@ export function createProductUsecase(repo: IProductRepo): IProductUsecase {
   const deps: ProductUsecaseDeps = { repo }
 
   return {
-    create: (req) => createProduct(deps, req),
-    findList: (req) => findProductList(deps, req),
-    update: (req) => updateProduct(deps, req),
-    delete: (id) => deleteProduct(deps, id),
+    create: (req) => withSpan('ProductUsecase.create', () => createProduct(deps, req)),
+    findList: (req) => withSpan('ProductUsecase.findList', () => findProductList(deps, req)),
+    update: (req) => withSpan('ProductUsecase.update', () => updateProduct(deps, req)),
+    delete: (id) => withSpan('ProductUsecase.delete', () => deleteProduct(deps, id)),
   }
 }
 

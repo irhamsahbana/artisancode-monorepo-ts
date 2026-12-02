@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IPaymentGateway } from '@/contracts/integration/payment.contract'
 import { IWebhookRepo, IWebhookUsecase } from '@/contracts/webhook.contract'
 
@@ -17,8 +19,11 @@ export function createWebhookUsecase(
 
   return {
     processPaymentNotification: (headers, body, targetPath) =>
-      processPaymentNotification(deps, headers, body, targetPath),
-    getWebhookLogs: (req) => getWebhookLogs(deps, req),
+      withSpan('WebhookUsecase.processPaymentNotification', () =>
+        processPaymentNotification(deps, headers, body, targetPath),
+      ),
+    getWebhookLogs: (req) =>
+      withSpan('WebhookUsecase.getWebhookLogs', () => getWebhookLogs(deps, req)),
   }
 }
 

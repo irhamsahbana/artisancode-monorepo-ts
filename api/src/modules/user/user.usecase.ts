@@ -22,11 +22,13 @@ export function createUserUsecase(repo: IUserRepo): IUserUsecase {
     create: (req) => withSpan('UserUsecase.create', () => createUser(deps, req)),
     login: (req) => withSpan('UserUsecase.login', () => loginUser(deps, req)),
     refreshToken: (req) => withSpan('UserUsecase.refreshToken', () => refreshUserToken(deps, req)),
-    findList: (req) => findUserList(deps, req),
-    findById: (id) => findUserById(deps, id),
-    findByUsername: (username) => findUserByUsername(deps, username),
-    update: (req) => updateUser(deps, req),
-    delete: (id, requestedById) => deleteUser(deps, id, requestedById),
+    findList: (req) => withSpan('UserUsecase.findList', () => findUserList(deps, req)),
+    findById: (id) => withSpan('UserUsecase.findById', () => findUserById(deps, id)),
+    findByUsername: (username) =>
+      withSpan('UserUsecase.findByUsername', () => findUserByUsername(deps, username)),
+    update: (req) => withSpan('UserUsecase.update', () => updateUser(deps, req)),
+    delete: (id, requestedById) =>
+      withSpan('UserUsecase.delete', () => deleteUser(deps, id, requestedById)),
   }
 }
 

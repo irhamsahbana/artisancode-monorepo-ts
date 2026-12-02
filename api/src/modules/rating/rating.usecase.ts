@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IRatingRepo, IRatingUsecase } from '@/contracts/rating.contract'
 
 import { createRating } from './rating.usecase/create'
@@ -11,8 +13,8 @@ export function createRatingUsecase(repo: IRatingRepo): IRatingUsecase {
   const deps: RatingUsecaseDeps = { repo }
 
   return {
-    create: (req) => createRating(deps, req),
-    findList: (req) => findRatingList(deps, req),
+    create: (req) => withSpan('RatingUsecase.create', () => createRating(deps, req)),
+    findList: (req) => withSpan('RatingUsecase.findList', () => findRatingList(deps, req)),
   }
 }
 

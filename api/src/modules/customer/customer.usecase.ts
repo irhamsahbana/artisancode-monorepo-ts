@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { ICategoryUsecase } from '@/contracts/category.contract'
 import { IContactUsecase } from '@/contracts/contact.contract'
 import { ICustomerRepo, ICustomerUsecase } from '@/contracts/customer.contract'
@@ -28,14 +30,17 @@ export function createCustomerUsecase(
   const deps: CustomerUsecaseDeps = { repo, categoryUsecase, contactUsecase, transactor }
 
   return {
-    create: (req) => createCustomer(deps, req),
-    findById: (id) => findCustomerById(deps, id),
-    findList: (req) => findCustomerList(deps, req),
-    update: (req) => updateCustomer(deps, req),
-    delete: (id) => deleteCustomer(deps, id),
-    generateTemplate: () => generateTemplate(deps),
-    dryRunImport: (fileBuffer) => dryRunImport(deps, fileBuffer),
-    executeImport: (req) => executeImport(deps, req),
+    create: (req) => withSpan('CustomerUsecase.create', () => createCustomer(deps, req)),
+    findById: (id) => withSpan('CustomerUsecase.findById', () => findCustomerById(deps, id)),
+    findList: (req) => withSpan('CustomerUsecase.findList', () => findCustomerList(deps, req)),
+    update: (req) => withSpan('CustomerUsecase.update', () => updateCustomer(deps, req)),
+    delete: (id) => withSpan('CustomerUsecase.delete', () => deleteCustomer(deps, id)),
+    generateTemplate: () =>
+      withSpan('CustomerUsecase.generateTemplate', () => generateTemplate(deps)),
+    dryRunImport: (fileBuffer) =>
+      withSpan('CustomerUsecase.dryRunImport', () => dryRunImport(deps, fileBuffer)),
+    executeImport: (req) =>
+      withSpan('CustomerUsecase.executeImport', () => executeImport(deps, req)),
   }
 }
 

@@ -18,9 +18,9 @@ export function createCategoryUsecase(repo: ICategoryRepo): ICategoryUsecase {
   return {
     create: (req) => withSpan('CategoryUsecase.create', () => createCategory(deps, req)),
     update: (req) => withSpan('CategoryUsecase.update', () => updateCategory(deps, req)),
-    delete: (id) => deleteCategory(deps, id),
-    findById: (id) => findCategoryById(deps, id),
-    findList: (req) => findCategoryList(deps, req),
+    delete: (id) => withSpan('CategoryUsecase.delete', () => deleteCategory(deps, id)),
+    findById: (id) => withSpan('CategoryUsecase.findById', () => findCategoryById(deps, id)),
+    findList: (req) => withSpan('CategoryUsecase.findList', () => findCategoryList(deps, req)),
   }
 }
 

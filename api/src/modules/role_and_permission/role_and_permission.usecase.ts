@@ -25,13 +25,22 @@ export function createRoleAndPermissionUsecase(
   return {
     createRole: (req) =>
       withSpan('RoleAndPermissionUsecase.createRole', () => createRole(deps, req)),
-    findRoleList: (req) => findRoleList(deps, req),
-    findRoleById: (id) => findRoleById(deps, id),
+    findRoleList: (req) =>
+      withSpan('RoleAndPermissionUsecase.findRoleList', () => findRoleList(deps, req)),
+    findRoleById: (id) =>
+      withSpan('RoleAndPermissionUsecase.findRoleById', () => findRoleById(deps, id)),
     updateRole: (req) =>
       withSpan('RoleAndPermissionUsecase.updateRole', () => updateRole(deps, req)),
-    deleteRole: (id) => deleteRole(deps, id),
-    findPermissionList: (req) => findPermissionList(deps, req),
-    getPermissionNamesByRoleId: (roleId) => getPermissionNamesByRoleId(deps, roleId),
+    deleteRole: (id) =>
+      withSpan('RoleAndPermissionUsecase.deleteRole', () => deleteRole(deps, id)),
+    findPermissionList: (req) =>
+      withSpan('RoleAndPermissionUsecase.findPermissionList', () =>
+        findPermissionList(deps, req),
+      ),
+    getPermissionNamesByRoleId: (roleId) =>
+      withSpan('RoleAndPermissionUsecase.getPermissionNamesByRoleId', () =>
+        getPermissionNamesByRoleId(deps, roleId),
+      ),
   }
 }
 

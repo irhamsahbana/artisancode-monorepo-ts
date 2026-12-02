@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import {
   IBirthdayGreetingRepo,
   IBirthdayGreetingUsecase,
@@ -38,9 +40,11 @@ export function createBirthdayGreetingUsecase(
   }
 
   return {
-    find: () => findBirthdayGreeting(deps),
-    update: (req) => updateBirthdayGreeting(deps, req),
-    findLogs: () => findBirthdayGreetingLogs(deps),
+    find: () => withSpan('BirthdayGreetingUsecase.find', () => findBirthdayGreeting(deps)),
+    update: (req) =>
+      withSpan('BirthdayGreetingUsecase.update', () => updateBirthdayGreeting(deps, req)),
+    findLogs: () =>
+      withSpan('BirthdayGreetingUsecase.findLogs', () => findBirthdayGreetingLogs(deps)),
   }
 }
 

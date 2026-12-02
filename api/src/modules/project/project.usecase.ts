@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IContactRepo } from '@/contracts/contact.contract'
 import { ICustomerRepo } from '@/contracts/customer.contract'
 import type { ITransactor } from '@/contracts/integration'
@@ -50,18 +52,23 @@ export function createProjectUsecase(
   }
 
   return {
-    create: (req) => createProject(deps, req),
-    findById: (id) => findProjectById(deps, id),
-    findList: (req) => findProjectList(deps, req),
-    findMapMarkers: () => findProjectMapMarkers(deps),
-    update: (req) => updateProject(deps, req),
-    delete: (id) => deleteProject(deps, id),
-    createVisit: (req) => createVisit(deps, req),
-    findVisitsByProjectId: (projectId) => findVisitsByProjectId(deps, projectId),
-    findAllVisits: () => findAllVisits(deps),
-    generateTemplate: () => generateTemplate(deps),
-    dryRunImport: (fileBuffer) => dryRunImport(deps, fileBuffer),
-    executeImport: (req) => executeImport(deps, req),
+    create: (req) => withSpan('ProjectUsecase.create', () => createProject(deps, req)),
+    findById: (id) => withSpan('ProjectUsecase.findById', () => findProjectById(deps, id)),
+    findList: (req) => withSpan('ProjectUsecase.findList', () => findProjectList(deps, req)),
+    findMapMarkers: () =>
+      withSpan('ProjectUsecase.findMapMarkers', () => findProjectMapMarkers(deps)),
+    update: (req) => withSpan('ProjectUsecase.update', () => updateProject(deps, req)),
+    delete: (id) => withSpan('ProjectUsecase.delete', () => deleteProject(deps, id)),
+    createVisit: (req) => withSpan('ProjectUsecase.createVisit', () => createVisit(deps, req)),
+    findVisitsByProjectId: (projectId) =>
+      withSpan('ProjectUsecase.findVisitsByProjectId', () => findVisitsByProjectId(deps, projectId)),
+    findAllVisits: () => withSpan('ProjectUsecase.findAllVisits', () => findAllVisits(deps)),
+    generateTemplate: () =>
+      withSpan('ProjectUsecase.generateTemplate', () => generateTemplate(deps)),
+    dryRunImport: (fileBuffer) =>
+      withSpan('ProjectUsecase.dryRunImport', () => dryRunImport(deps, fileBuffer)),
+    executeImport: (req) =>
+      withSpan('ProjectUsecase.executeImport', () => executeImport(deps, req)),
   }
 }
 

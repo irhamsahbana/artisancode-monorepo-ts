@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IBroadcastRepo, IBroadcastUsecase } from '@/contracts/broadcast.contract'
 
 import { createBroadcastTemplate } from './broadcast.usecase/create-template'
@@ -15,12 +17,20 @@ export function createBroadcastUsecase(repo: IBroadcastRepo): IBroadcastUsecase 
   const deps: BroadcastUsecaseDeps = { repo }
 
   return {
-    createTemplate: (req) => createBroadcastTemplate(deps, req),
-    findTemplateList: (page, perPage) => findBroadcastTemplateList(deps, page, perPage),
-    findLogs: () => findBroadcastLogs(deps),
-    findLogsByTemplateId: (templateId) => findBroadcastLogsByTemplateId(deps, templateId),
-    deleteTemplate: (id) => deleteBroadcastTemplate(deps, id),
-    send: (req) => sendBroadcast(deps, req),
+    createTemplate: (req) =>
+      withSpan('BroadcastUsecase.createTemplate', () => createBroadcastTemplate(deps, req)),
+    findTemplateList: (page, perPage) =>
+      withSpan('BroadcastUsecase.findTemplateList', () =>
+        findBroadcastTemplateList(deps, page, perPage),
+      ),
+    findLogs: () => withSpan('BroadcastUsecase.findLogs', () => findBroadcastLogs(deps)),
+    findLogsByTemplateId: (templateId) =>
+      withSpan('BroadcastUsecase.findLogsByTemplateId', () =>
+        findBroadcastLogsByTemplateId(deps, templateId),
+      ),
+    deleteTemplate: (id) =>
+      withSpan('BroadcastUsecase.deleteTemplate', () => deleteBroadcastTemplate(deps, id)),
+    send: (req) => withSpan('BroadcastUsecase.send', () => sendBroadcast(deps, req)),
   }
 }
 

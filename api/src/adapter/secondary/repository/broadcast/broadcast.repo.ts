@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IBroadcastRepo } from '@/contracts/broadcast.contract'
 import { broadcastLogs, broadcastTemplates } from '@/db/schema'
 import * as Entity from '@/entities/broadcast.entity'
@@ -50,13 +52,25 @@ export function createBroadcastRepo(): IBroadcastRepo {
   }
 
   return {
-    createTemplate: (req) => createBroadcastTemplate(deps, req),
-    findTemplateList: (page, perPage) => findBroadcastTemplateList(deps, page, perPage),
-    findLogs: () => findBroadcastLogs(deps),
-    findLogsByTemplateId: (templateId) => findBroadcastLogsByTemplateId(deps, templateId),
-    countLogsForTemplate: (templateId) => countLogsForTemplate(templateId),
-    deleteTemplate: (id) => deleteBroadcastTemplate(id),
-    recordSend: (templateId, recipientLogs) => recordBroadcastSend(deps, templateId, recipientLogs),
+    createTemplate: (req) =>
+      withSpan('BroadcastRepo.createTemplate', () => createBroadcastTemplate(deps, req)),
+    findTemplateList: (page, perPage) =>
+      withSpan('BroadcastRepo.findTemplateList', () =>
+        findBroadcastTemplateList(deps, page, perPage),
+      ),
+    findLogs: () => withSpan('BroadcastRepo.findLogs', () => findBroadcastLogs(deps)),
+    findLogsByTemplateId: (templateId) =>
+      withSpan('BroadcastRepo.findLogsByTemplateId', () =>
+        findBroadcastLogsByTemplateId(deps, templateId),
+      ),
+    countLogsForTemplate: (templateId) =>
+      withSpan('BroadcastRepo.countLogsForTemplate', () => countLogsForTemplate(templateId)),
+    deleteTemplate: (id) =>
+      withSpan('BroadcastRepo.deleteTemplate', () => deleteBroadcastTemplate(id)),
+    recordSend: (templateId, recipientLogs) =>
+      withSpan('BroadcastRepo.recordSend', () =>
+        recordBroadcastSend(deps, templateId, recipientLogs),
+      ),
   }
 }
 

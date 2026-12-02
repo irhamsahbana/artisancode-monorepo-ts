@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IContactRepo, IContactUsecase } from '@/contracts/contact.contract'
 
 import { createContact } from './contact.usecase/create'
@@ -17,14 +19,15 @@ export function createContactUsecase(repo: IContactRepo): IContactUsecase {
   const deps: ContactUsecaseDeps = { repo }
 
   return {
-    create: (req) => createContact(deps, req),
-    createMany: (reqs) => createContacts(deps, reqs),
-    findById: (id) => findContactById(deps, id),
-    findList: (req) => findContactList(deps, req),
-    search: (q) => searchContact(deps, q),
-    searchPersons: (req) => searchPersons(deps, req),
-    update: (req) => updateContact(deps, req),
-    delete: (id) => deleteContact(deps, id),
+    create: (req) => withSpan('ContactUsecase.create', () => createContact(deps, req)),
+    createMany: (reqs) => withSpan('ContactUsecase.createMany', () => createContacts(deps, reqs)),
+    findById: (id) => withSpan('ContactUsecase.findById', () => findContactById(deps, id)),
+    findList: (req) => withSpan('ContactUsecase.findList', () => findContactList(deps, req)),
+    search: (q) => withSpan('ContactUsecase.search', () => searchContact(deps, q)),
+    searchPersons: (req) =>
+      withSpan('ContactUsecase.searchPersons', () => searchPersons(deps, req)),
+    update: (req) => withSpan('ContactUsecase.update', () => updateContact(deps, req)),
+    delete: (id) => withSpan('ContactUsecase.delete', () => deleteContact(deps, id)),
   }
 }
 

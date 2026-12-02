@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IContactRepo } from '@/contracts/contact.contract'
 import { contacts } from '@/db/schema'
 import * as Entity from '@/entities/contact.entity'
@@ -47,13 +49,14 @@ export function createContactRepo(): IContactRepo {
   const deps: ContactRepoDeps = { toEntity }
 
   return {
-    create: (req) => createContact(deps, req),
-    createMany: (reqs) => createContacts(deps, reqs),
-    findById: (id) => findContactById(deps, id),
-    findList: (req) => findContactList(deps, req),
-    search: (q) => searchContacts(q),
-    searchPersons: (req) => searchContactPersons(req),
-    update: (req) => updateContact(deps, req),
-    delete: (id) => deleteContact(id),
+    create: (req) => withSpan('ContactRepo.create', () => createContact(deps, req)),
+    createMany: (reqs) => withSpan('ContactRepo.createMany', () => createContacts(deps, reqs)),
+    findById: (id) => withSpan('ContactRepo.findById', () => findContactById(deps, id)),
+    findList: (req) => withSpan('ContactRepo.findList', () => findContactList(deps, req)),
+    search: (q) => withSpan('ContactRepo.search', () => searchContacts(q)),
+    searchPersons: (req) =>
+      withSpan('ContactRepo.searchPersons', () => searchContactPersons(req)),
+    update: (req) => withSpan('ContactRepo.update', () => updateContact(deps, req)),
+    delete: (id) => withSpan('ContactRepo.delete', () => deleteContact(id)),
   }
 }

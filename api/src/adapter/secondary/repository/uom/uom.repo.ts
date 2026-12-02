@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IUomRepo } from '@/contracts/uom.contract'
 import { uoms, unitConversions } from '@/db/schema'
 import * as Entity from '@/entities/uom.entity'
@@ -44,15 +46,20 @@ export function createUomRepo(): IUomRepo {
   const deps: UomRepoDeps = { uomToEntity, conversionToEntity }
 
   return {
-    createUom: (req) => createUom(deps, req),
-    findUomList: (req) => findUomList(deps, req),
-    updateUom: (req) => updateUom(deps, req),
-    countConversionsForUom: (uomId) => countConversionsForUom(uomId),
-    deleteUom: (id) => deleteUom(id),
-    createConversion: (req) => createConversion(deps, req),
-    findConversionList: (req) => findConversionList(deps, req),
-    updateConversion: (req) => updateConversion(deps, req),
-    deleteConversion: (id) => deleteConversion(id),
+    createUom: (req) => withSpan('UomRepo.createUom', () => createUom(deps, req)),
+    findUomList: (req) => withSpan('UomRepo.findUomList', () => findUomList(deps, req)),
+    updateUom: (req) => withSpan('UomRepo.updateUom', () => updateUom(deps, req)),
+    countConversionsForUom: (uomId) =>
+      withSpan('UomRepo.countConversionsForUom', () => countConversionsForUom(uomId)),
+    deleteUom: (id) => withSpan('UomRepo.deleteUom', () => deleteUom(id)),
+    createConversion: (req) =>
+      withSpan('UomRepo.createConversion', () => createConversion(deps, req)),
+    findConversionList: (req) =>
+      withSpan('UomRepo.findConversionList', () => findConversionList(deps, req)),
+    updateConversion: (req) =>
+      withSpan('UomRepo.updateConversion', () => updateConversion(deps, req)),
+    deleteConversion: (id) =>
+      withSpan('UomRepo.deleteConversion', () => deleteConversion(id)),
   }
 }
 

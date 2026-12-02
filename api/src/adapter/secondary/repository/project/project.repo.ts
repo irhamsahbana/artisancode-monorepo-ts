@@ -1,3 +1,5 @@
+import { withSpan } from '@artisancode/observability'
+
 import { IProjectRepo } from '@/contracts/project.contract'
 import { projects, projectVisits } from '@/db/schema'
 import * as Entity from '@/entities/project.entity'
@@ -68,17 +70,23 @@ export function createProjectRepo(): IProjectRepo {
   }
 
   return {
-    create: (req) => createProject(deps, req),
-    findById: (id) => findProjectById(deps, id),
-    findList: (req) => findProjectList(deps, req),
-    findMapMarkers: () => findProjectMapMarkers(deps),
-    update: (req) => updateProject(deps, req),
-    delete: (id) => deleteProject(id),
-    createVisit: (req) => createProjectVisit(deps, req),
-    findVisitsByProjectId: (projectId) => findVisitsByProjectId(deps, projectId),
-    findAllVisits: () => findAllProjectVisits(deps),
-    findProjectsByNumbers: (numbers) => findProjectsByNumbers(deps, numbers),
-    findProjectsByNamesAndCustomers: (items) => findProjectsByNamesAndCustomers(deps, items),
+    create: (req) => withSpan('ProjectRepo.create', () => createProject(deps, req)),
+    findById: (id) => withSpan('ProjectRepo.findById', () => findProjectById(deps, id)),
+    findList: (req) => withSpan('ProjectRepo.findList', () => findProjectList(deps, req)),
+    findMapMarkers: () =>
+      withSpan('ProjectRepo.findMapMarkers', () => findProjectMapMarkers(deps)),
+    update: (req) => withSpan('ProjectRepo.update', () => updateProject(deps, req)),
+    delete: (id) => withSpan('ProjectRepo.delete', () => deleteProject(id)),
+    createVisit: (req) => withSpan('ProjectRepo.createVisit', () => createProjectVisit(deps, req)),
+    findVisitsByProjectId: (projectId) =>
+      withSpan('ProjectRepo.findVisitsByProjectId', () => findVisitsByProjectId(deps, projectId)),
+    findAllVisits: () => withSpan('ProjectRepo.findAllVisits', () => findAllProjectVisits(deps)),
+    findProjectsByNumbers: (numbers) =>
+      withSpan('ProjectRepo.findProjectsByNumbers', () => findProjectsByNumbers(deps, numbers)),
+    findProjectsByNamesAndCustomers: (items) =>
+      withSpan('ProjectRepo.findProjectsByNamesAndCustomers', () =>
+        findProjectsByNamesAndCustomers(deps, items),
+      ),
   }
 }
 
