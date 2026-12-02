@@ -6,7 +6,7 @@ import * as Entity from '@/entities/customer.entity'
 import { CustomerRepoDeps } from '../customer.repo'
 
 function toInsertRow(req: Entity.CreateCustomerReq): typeof customers.$inferInsert {
-  const id = crypto.randomUUID()
+  const id = Bun.randomUUIDv7()
   return {
     id,
     name: req.name,

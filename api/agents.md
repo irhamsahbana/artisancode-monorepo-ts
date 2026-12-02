@@ -72,6 +72,7 @@ The one-time setup token is stored in-memory per API process (printed to stdout 
   - `contacts`: `date_of_birth`, `birth_place`, `address`, `religion`, `spouse_name`, `spouse_occupation`, `children_names`, `children_occupation`, `profiling`, `notes`
   - `customers`: `npwp`, `skt`, `notes`
   - Rule: **encrypt in repo layer; never filter/sort encrypted columns in SQL** (filter in app code after decrypting, and register every new encrypted column in `scripts/rotate-secrets.ts`).
+- Primary key IDs are UUIDv7 (DB default `uuidv7()`, app-side `Bun.randomUUIDv7()`).
 - System SMTP configuration comes from `system_mail_settings` in the DB first and falls back to `SMTP_*` env vars (`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`).
 
 ## Documentation Index

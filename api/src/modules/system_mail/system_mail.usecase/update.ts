@@ -1,5 +1,3 @@
-import crypto from 'node:crypto'
-
 import { AppError, ErrorCode } from '@artisancode/types'
 
 import { encryptSecret, systemMailPasswordContext } from '@/common/encryption'
@@ -17,7 +15,7 @@ export async function updateSystemMailSettings(
   const existing = await deps.repo.get()
   const rawPassword = req.password?.replace(/\s+/g, '') || ''
 
-  const rowId = existing?.id ?? crypto.randomUUID()
+  const rowId = existing?.id ?? Bun.randomUUIDv7()
   let plainPassword: string
   let encryptedPassword: string
 

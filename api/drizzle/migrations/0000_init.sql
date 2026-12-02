@@ -11,7 +11,7 @@ CREATE TYPE "public"."risk_level" AS ENUM('low', 'medium', 'high');--> statement
 CREATE TYPE "public"."status" AS ENUM('active', 'inactive');--> statement-breakpoint
 CREATE TYPE "public"."uom_category" AS ENUM('length', 'area', 'volume', 'mass', 'time', 'quantity', 'other');--> statement-breakpoint
 CREATE TABLE "birthday_greeting_logs" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"sent_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"recipient_count" numeric NOT NULL,
 	"recipient_logs" jsonb DEFAULT '[]'::jsonb NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE "birthday_greeting_logs" (
 );
 --> statement-breakpoint
 CREATE TABLE "birthday_greeting_settings" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"message" text NOT NULL,
 	"enabled" boolean DEFAULT false NOT NULL,
 	"audience_gender" "gender",
@@ -33,7 +33,7 @@ CREATE TABLE "birthday_greeting_settings" (
 );
 --> statement-breakpoint
 CREATE TABLE "broadcast_logs" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"template_id" uuid NOT NULL,
 	"sent_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"recipient_count" numeric NOT NULL,
@@ -44,7 +44,7 @@ CREATE TABLE "broadcast_logs" (
 );
 --> statement-breakpoint
 CREATE TABLE "broadcast_templates" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"name" text NOT NULL,
 	"message" text NOT NULL,
 	"occasion" "broadcast_occasion" DEFAULT 'custom' NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE "broadcast_templates" (
 );
 --> statement-breakpoint
 CREATE TABLE "categories" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"parent_id" uuid,
 	"group" text DEFAULT '' NOT NULL,
 	"name" text DEFAULT '' NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE "categories" (
 );
 --> statement-breakpoint
 CREATE TABLE "contacts" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"customer_id" uuid NOT NULL,
 	"name" text NOT NULL,
 	"position" text,
@@ -100,7 +100,7 @@ CREATE TABLE "contacts" (
 );
 --> statement-breakpoint
 CREATE TABLE "customer_ratings" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"customer_id" uuid NOT NULL,
 	"contact_id" uuid,
 	"rating_date" text NOT NULL,
@@ -114,7 +114,7 @@ CREATE TABLE "customer_ratings" (
 );
 --> statement-breakpoint
 CREATE TABLE "customers" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"name" text NOT NULL,
 	"category_id" uuid,
 	"segmentation_id" uuid,
@@ -141,7 +141,7 @@ CREATE TABLE "customers" (
 );
 --> statement-breakpoint
 CREATE TABLE "permissions" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"name" text NOT NULL,
 	"description" text DEFAULT '' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -151,7 +151,7 @@ CREATE TABLE "permissions" (
 );
 --> statement-breakpoint
 CREATE TABLE "products" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"name" text NOT NULL,
 	"unit" text DEFAULT '' NOT NULL,
 	"status" "status" DEFAULT 'active' NOT NULL,
@@ -161,7 +161,7 @@ CREATE TABLE "products" (
 );
 --> statement-breakpoint
 CREATE TABLE "project_visits" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"project_id" uuid NOT NULL,
 	"visit_date" text NOT NULL,
 	"met_with" text,
@@ -172,7 +172,7 @@ CREATE TABLE "project_visits" (
 );
 --> statement-breakpoint
 CREATE TABLE "projects" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"project_number" text NOT NULL,
 	"customer_id" uuid NOT NULL,
 	"contact_id" uuid,
@@ -196,7 +196,7 @@ CREATE TABLE "projects" (
 );
 --> statement-breakpoint
 CREATE TABLE "quotations" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"title" text,
 	"project_id" uuid,
 	"topic" text,
@@ -218,7 +218,7 @@ CREATE TABLE "role_permissions" (
 );
 --> statement-breakpoint
 CREATE TABLE "roles" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"name" text NOT NULL,
 	"description" text DEFAULT '' NOT NULL,
 	"is_system" boolean DEFAULT false NOT NULL,
@@ -229,7 +229,7 @@ CREATE TABLE "roles" (
 );
 --> statement-breakpoint
 CREATE TABLE "system_mail_settings" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"host" text NOT NULL,
 	"port" integer NOT NULL,
 	"secure" boolean DEFAULT true NOT NULL,
@@ -243,7 +243,7 @@ CREATE TABLE "system_mail_settings" (
 );
 --> statement-breakpoint
 CREATE TABLE "unit_conversions" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"from_unit_id" uuid NOT NULL,
 	"to_unit_id" uuid NOT NULL,
 	"factor" numeric NOT NULL,
@@ -254,7 +254,7 @@ CREATE TABLE "unit_conversions" (
 );
 --> statement-breakpoint
 CREATE TABLE "uoms" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"name" text NOT NULL,
 	"symbol" text DEFAULT '' NOT NULL,
 	"category" "uom_category" DEFAULT 'other' NOT NULL,
@@ -266,7 +266,7 @@ CREATE TABLE "uoms" (
 );
 --> statement-breakpoint
 CREATE TABLE "users" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"role_id" uuid NOT NULL,
 	"name" text DEFAULT '' NOT NULL,
 	"email" text NOT NULL,
@@ -282,7 +282,7 @@ CREATE TABLE "users" (
 );
 --> statement-breakpoint
 CREATE TABLE "webhook_logs" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"headers" json NOT NULL,
 	"body" text NOT NULL,
 	"target_path" text NOT NULL,
@@ -294,7 +294,7 @@ CREATE TABLE "webhook_logs" (
 );
 --> statement-breakpoint
 CREATE TABLE "whatsapp_login_requests" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"phone" text NOT NULL,
 	"user_id" uuid,
 	"confirm_token" text NOT NULL,
@@ -307,7 +307,7 @@ CREATE TABLE "whatsapp_login_requests" (
 );
 --> statement-breakpoint
 CREATE TABLE "whatsapp_settings" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"device_id" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL

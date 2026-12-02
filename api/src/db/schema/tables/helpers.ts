@@ -1,13 +1,16 @@
-import { uuid, timestamp } from 'drizzle-orm/pg-core'
+import { sql } from 'drizzle-orm'
+import { timestamp, uuid } from 'drizzle-orm/pg-core'
 
 // ---------------------------------------------------------------------------
 // Reusable column helpers for all tables
 // ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
-// default ID (UUIDv4 fallback, app layer should generate UUIDv7)
+// default ID (Postgres 18 built-in uuidv7(); app layer uses Bun.randomUUIDv7())
 // ---------------------------------------------------------------------------
-export const defaultId = uuid('id').primaryKey().defaultRandom()
+export const defaultId = uuid('id')
+  .primaryKey()
+  .default(sql`uuidv7()`)
 
 export const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
