@@ -56,7 +56,9 @@ export const env = {
     REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   },
   // First key encrypts; every key decrypts (rotation). See common/encryption.ts.
-  ENCRYPTION_KEYS: parseEncryptionKeys(required.ENCRYPTION_KEYS),
+  ENCRYPTION_KEYS: required.ENCRYPTION_KEYS.trim()
+    ? parseEncryptionKeys(required.ENCRYPTION_KEYS)
+    : [],
   SMTP: {
     // Optional fallback when system_mail_settings has not been configured in DB
     HOST: process.env.SMTP_HOST || '',

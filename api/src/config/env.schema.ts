@@ -17,7 +17,7 @@ export const REQUIRED_FOR = {
   APP_LOG_LEVEL: ['server', 'worker', 'scheduler', 'cron'],
   APP_LOGGER: ['server', 'worker', 'scheduler', 'cron'],
   DATABASE_URL: ['server', 'worker', 'scheduler', 'cron'],
-  ENCRYPTION_KEYS: ['server', 'worker', 'scheduler', 'cron'],
+  ENCRYPTION_KEYS: ['server', 'worker'],
   JWT_SECRET: ['server'],
   JWT_REFRESH_SECRET: ['server'],
   S3_BUCKET: ['server'],

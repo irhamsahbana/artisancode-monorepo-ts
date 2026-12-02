@@ -94,11 +94,12 @@ describe('env — required var validation', () => {
     expect(stderr).toContain('GOWA_WEBHOOK_SECRET')
   })
 
-  it('scheduler and cron modes boot without server-only vars (JWT, S3, GOWA)', () => {
+  it('scheduler and cron modes boot without server-only vars or ENCRYPTION_KEYS', () => {
     for (const mode of ['scheduler', 'cron'] as const) {
       const { exitCode } = runWithEnv({
         ...validBase,
         APP_MODE: mode,
+        ENCRYPTION_KEYS: '',
         JWT_SECRET: '',
         JWT_REFRESH_SECRET: '',
         S3_BUCKET: '',
@@ -109,6 +110,28 @@ describe('env — required var validation', () => {
         GOWA_WEBHOOK_SECRET: '',
       })
       expect(exitCode).toBe(0)
+    }
+  })
+
+  it('requires ENCRYPTION_KEYS in server and worker modes, and rejects invalid values in any mode', () => {
+    for (const mode of ['server', 'worker'] as const) {
+      const { exitCode, stderr } = runWithEnv({
+        ...validBase,
+        APP_MODE: mode,
+        ENCRYPTION_KEYS: '',
+      })
+      expect(exitCode).toBe(1)
+      expect(stderr).toContain(`ENCRYPTION_KEYS is required when APP_MODE=${mode}`)
+    }
+
+    for (const mode of ['server', 'worker', 'scheduler', 'cron'] as const) {
+      const { exitCode, stderr } = runWithEnv({
+        ...validBase,
+        APP_MODE: mode,
+        ENCRYPTION_KEYS: 'v1:not-valid-base64!!',
+      })
+      expect(exitCode).toBe(1)
+      expect(stderr).toContain('ENCRYPTION_KEYS')
     }
   })
 

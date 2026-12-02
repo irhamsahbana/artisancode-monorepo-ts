@@ -36,6 +36,13 @@ export function createSecretCipher(keys: EncryptionKey[]): SecretCipher {
   const byVersion = new Map(keys.map((k) => [k.version, k.key]))
   const active = keys[0]
 
+  const requireKeys = (): EncryptionKey => {
+    if (!active) {
+      throw new Error('ENCRYPTION_KEYS is not configured; cannot encrypt or decrypt secrets')
+    }
+    return active
+  }
+
   const split = (cipherText: string) => {
     const parts = cipherText.split(':')
     if (parts.length !== 4) throw new Error('Invalid ciphertext format')
@@ -43,17 +50,21 @@ export function createSecretCipher(keys: EncryptionKey[]): SecretCipher {
   }
 
   return {
-    activeVersion: active.version,
+    get activeVersion() {
+      return requireKeys().version
+    },
     versionOf: (cipherText) => split(cipherText)[0],
     encrypt(plainText, context) {
+      const key = requireKeys()
       const iv = crypto.randomBytes(IV_LENGTH)
-      const cipher = crypto.createCipheriv(ALGORITHM, active.key, iv)
+      const cipher = crypto.createCipheriv(ALGORITHM, key.key, iv)
       cipher.setAAD(Buffer.from(context))
       const data = Buffer.concat([cipher.update(plainText, 'utf8'), cipher.final()])
       const tag = cipher.getAuthTag()
-      return [active.version, ...[iv, tag, data].map((b) => b.toString('base64url'))].join(':')
+      return [key.version, ...[iv, tag, data].map((b) => b.toString('base64url'))].join(':')
     },
     decrypt(cipherText, context) {
+      requireKeys()
       const [version, iv, tag, data] = split(cipherText)
       const key = byVersion.get(version)
       if (!key) throw new Error(`Unknown encryption key version "${version}"`)
@@ -78,8 +89,6 @@ export const encryptSecret = cipher.encrypt
 export const decryptSecret = cipher.decrypt
 
 export const secretKeyVersion = cipher.versionOf
-
-export const activeSecretKeyVersion = cipher.activeVersion
 
 /** AAD context for system SMTP password. Bound to the row id so it cannot be moved between rows. */
 export const systemMailPasswordContext = (id: string) => `system_mail_settings:${id}:password`

@@ -55,6 +55,7 @@ block, but the table below is what each app actually touches:
 | `DATABASE_URL` | ✅ | ✅ | ✅ |
 | `DATABASE_URL_UNPOOLED` | ✅ (enqueues jobs from request handlers) | ✅ | ✅ |
 | `DB_POOL_*`, `DB_SSL_*` | ✅ | ✅ | ✅ |
+| `ENCRYPTION_KEYS` | ✅ | ✅ (decrypts SMTP password) | — |
 | `REST_PORT`, `CORS_ORIGINS`, `CORS_ALLOW_CREDENTIALS` | ✅ | — | — |
 | `JWT_*` | ✅ | — | — |
 | `DOKU_*` (payment) | ✅ | — | — |

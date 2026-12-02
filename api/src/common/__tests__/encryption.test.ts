@@ -58,6 +58,13 @@ describe('encryptSecret / decryptSecret (AES-256-GCM, versioned, AAD-bound)', ()
       'Unknown encryption key version "v1"',
     )
   })
+
+  it('allows creating a cipher without keys and throws a clear error only when used', () => {
+    const empty = createSecretCipher([])
+    expect(() => empty.activeVersion).toThrow('ENCRYPTION_KEYS is not configured')
+    expect(() => empty.encrypt('secret', ctx)).toThrow('ENCRYPTION_KEYS is not configured')
+    expect(() => empty.decrypt('v1:a:b:c', ctx)).toThrow('ENCRYPTION_KEYS is not configured')
+  })
 })
 
 describe('parseEncryptionKeys (startup validation)', () => {
