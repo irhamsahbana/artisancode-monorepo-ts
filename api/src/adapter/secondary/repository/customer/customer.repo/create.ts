@@ -1,3 +1,4 @@
+import { customerFieldContext, encryptOptional } from '@/common/encryption'
 import { getExecutor } from '@/common/executor'
 import { customers } from '@/db/schema'
 import * as Entity from '@/entities/customer.entity'
@@ -5,7 +6,9 @@ import * as Entity from '@/entities/customer.entity'
 import { CustomerRepoDeps } from '../customer.repo'
 
 function toInsertRow(req: Entity.CreateCustomerReq): typeof customers.$inferInsert {
+  const id = crypto.randomUUID()
   return {
+    id,
     name: req.name,
     categoryId: req.categoryId,
     segmentationId: req.segmentationId,
@@ -17,15 +20,15 @@ function toInsertRow(req: Entity.CreateCustomerReq): typeof customers.$inferInse
     lastContractYear: req.lastContractYear,
     companyType: req.companyType,
     address: req.address,
-    npwp: req.npwp,
-    skt: req.skt,
+    npwp: encryptOptional(req.npwp, customerFieldContext(id, 'npwp')),
+    skt: encryptOptional(req.skt, customerFieldContext(id, 'skt')),
     companyEmail: req.companyEmail,
     phone: req.phone,
     fax: req.fax,
     phoneCountryCode: req.phoneCountryCode,
     faxCountryCode: req.faxCountryCode,
     website: req.website,
-    notes: req.notes,
+    notes: encryptOptional(req.notes, customerFieldContext(id, 'notes')),
   }
 }
 

@@ -1,5 +1,6 @@
 import { withSpan } from '@artisancode/observability'
 
+import { customerFieldContext, decryptOptional } from '@/common/encryption'
 import { ICustomerRepo } from '@/contracts/customer.contract'
 import { customers } from '@/db/schema'
 import * as Entity from '@/entities/customer.entity'
@@ -15,7 +16,7 @@ export interface CustomerRepoDeps {
   toEntity: (data: typeof customers.$inferSelect) => Entity.Customer
 }
 
-function toEntity(data: typeof customers.$inferSelect): Entity.Customer {
+export function toCustomerEntity(data: typeof customers.$inferSelect): Entity.Customer {
   return {
     id: data.id,
     name: data.name,
@@ -29,15 +30,15 @@ function toEntity(data: typeof customers.$inferSelect): Entity.Customer {
     lastContractYear: data.lastContractYear,
     companyType: data.companyType,
     address: data.address,
-    npwp: data.npwp,
-    skt: data.skt,
+    npwp: decryptOptional(data.npwp, customerFieldContext(data.id, 'npwp')),
+    skt: decryptOptional(data.skt, customerFieldContext(data.id, 'skt')),
     companyEmail: data.companyEmail,
     phone: data.phone,
     fax: data.fax,
     phoneCountryCode: data.phoneCountryCode,
     faxCountryCode: data.faxCountryCode,
     website: data.website,
-    notes: data.notes,
+    notes: decryptOptional(data.notes, customerFieldContext(data.id, 'notes')),
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
     deletedAt: data.deletedAt,
@@ -45,7 +46,7 @@ function toEntity(data: typeof customers.$inferSelect): Entity.Customer {
 }
 
 export function createCustomerRepo(): ICustomerRepo {
-  const deps: CustomerRepoDeps = { toEntity }
+  const deps: CustomerRepoDeps = { toEntity: toCustomerEntity }
 
   return {
     create: (req) => withSpan('CustomerRepo.create', () => createCustomer(deps, req)),

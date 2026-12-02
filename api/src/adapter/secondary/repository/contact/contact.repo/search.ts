@@ -3,66 +3,9 @@ import { and, eq, ilike, isNull, or } from 'drizzle-orm'
 import { getExecutor } from '@/common/executor'
 import { contacts, customers } from '@/db/schema'
 import * as ContactEntity from '@/entities/contact.entity'
-import * as CustomerEntity from '@/entities/customer.entity'
 
-function toContactEntity(data: typeof contacts.$inferSelect): ContactEntity.Contact {
-  return {
-    id: data.id,
-    customerId: data.customerId,
-    name: data.name,
-    position: data.position,
-    whatsapp: data.whatsapp,
-    countryCode: data.countryCode,
-    email: data.email,
-    landline: data.landline,
-    landlineCountryCode: data.landlineCountryCode,
-    gender: data.gender,
-    birthPlace: data.birthPlace,
-    dateOfBirth: data.dateOfBirth,
-    religion: data.religion,
-    education: data.education,
-    address: data.address,
-    spouseName: data.spouseName,
-    spouseOccupation: data.spouseOccupation,
-    childrenNames: data.childrenNames,
-    childrenOccupation: data.childrenOccupation,
-    profiling: data.profiling,
-    notes: data.notes,
-    isPrimary: data.isPrimary,
-    createdAt: data.createdAt,
-    updatedAt: data.updatedAt,
-    deletedAt: data.deletedAt,
-  }
-}
-
-function toCustomerEntity(data: typeof customers.$inferSelect): CustomerEntity.Customer {
-  return {
-    id: data.id,
-    name: data.name,
-    categoryId: data.categoryId,
-    segmentationId: data.segmentationId,
-    areaId: data.areaId,
-    status: data.status,
-    potential: data.potential,
-    hasContractHistory: data.hasContractHistory,
-    lastRevenue: data.lastRevenue,
-    lastContractYear: data.lastContractYear,
-    companyType: data.companyType,
-    address: data.address,
-    npwp: data.npwp,
-    skt: data.skt,
-    companyEmail: data.companyEmail,
-    phone: data.phone,
-    fax: data.fax,
-    phoneCountryCode: data.phoneCountryCode,
-    faxCountryCode: data.faxCountryCode,
-    website: data.website,
-    notes: data.notes,
-    createdAt: data.createdAt,
-    updatedAt: data.updatedAt,
-    deletedAt: data.deletedAt,
-  }
-}
+import { toCustomerEntity } from '../../customer/customer.repo'
+import { toContactEntity } from '../contact.repo'
 
 async function queryContacts(
   q?: string,
@@ -86,11 +29,9 @@ async function queryContacts(
   }
 
   // Personal fields (gender/religion) live on the contact, not the customer.
+  // religion is encrypted at rest, so it is filtered in JS after decryption below.
   if (filters?.gender) {
     conditions.push(eq(contacts.gender, filters.gender as 'male' | 'female'))
-  }
-  if (filters?.religion) {
-    conditions.push(eq(contacts.religion, filters.religion))
   }
   if (filters?.segmentationId) {
     conditions.push(eq(customers.segmentationId, filters.segmentationId))
@@ -108,10 +49,16 @@ async function queryContacts(
     .where(and(...conditions))
     .orderBy(contacts.name)
 
-  return rows.map((row) => ({
+  const mapped = rows.map((row) => ({
     contact: toContactEntity(row.contact),
     customer: toCustomerEntity(row.customer),
   }))
+
+  if (filters?.religion) {
+    return mapped.filter((r) => r.contact.religion === filters.religion)
+  }
+
+  return mapped
 }
 
 // Flat, ungrouped, unpaginated — used by pickers (broadcast targeting,

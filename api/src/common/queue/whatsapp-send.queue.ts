@@ -14,12 +14,12 @@ export interface WhatsAppSendRecipient {
 }
 
 // Both broadcast (one-shot campaign, audience resolved at send time from
-// templateId) and birthday-greeting (recurring, audience already resolved by
-// the scheduler into `recipients`) share one queue/worker process — they're
-// separate modules/tables, but the same "send WA messages, throttled" concern.
+// templateId) and birthday-greeting (recurring, audience resolved by the worker
+// so encrypted contact fields are only decrypted where ENCRYPTION_KEYS is set)
+// share one queue/worker process — the same "send WA messages, throttled" concern.
 export type WhatsAppSendJobData =
   | { kind: 'broadcast'; templateId: string; sentByUserId?: string }
-  | { kind: 'birthday-greeting'; message: string; recipients: WhatsAppSendRecipient[] }
+  | { kind: 'birthday-greeting' }
 
 const QUEUE_SCHEMA = 'bullmq'
 

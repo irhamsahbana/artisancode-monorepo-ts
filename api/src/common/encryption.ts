@@ -92,3 +92,37 @@ export const secretKeyVersion = cipher.versionOf
 
 /** AAD context for system SMTP password. Bound to the row id so it cannot be moved between rows. */
 export const systemMailPasswordContext = (id: string) => `system_mail_settings:${id}:password`
+
+export type ContactEncryptedColumn =
+  | 'date_of_birth'
+  | 'birth_place'
+  | 'address'
+  | 'religion'
+  | 'spouse_name'
+  | 'spouse_occupation'
+  | 'children_names'
+  | 'children_occupation'
+  | 'profiling'
+  | 'notes'
+
+export type CustomerEncryptedColumn = 'npwp' | 'skt' | 'notes'
+
+/** AAD context for encrypted `contacts` columns, bound to row id + column name. */
+export const contactFieldContext = (id: string, column: ContactEncryptedColumn) =>
+  `contacts:${id}:${column}`
+
+/** AAD context for encrypted `customers` columns, bound to row id + column name. */
+export const customerFieldContext = (id: string, column: CustomerEncryptedColumn) =>
+  `customers:${id}:${column}`
+
+/** Encrypts non-empty strings; null, undefined, and empty strings stay null. */
+export function encryptOptional(value: string | null | undefined, context: string): string | null {
+  if (!value) return null
+  return encryptSecret(value, context)
+}
+
+/** Decrypts non-empty ciphertexts; null, undefined, and empty strings stay null. */
+export function decryptOptional(value: string | null | undefined, context: string): string | null {
+  if (!value) return null
+  return decryptSecret(value, context)
+}

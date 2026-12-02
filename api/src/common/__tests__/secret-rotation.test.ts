@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 
-import { createSecretCipher } from '../encryption'
+import { buildSecretColumns } from '../../../scripts/rotate-secrets'
+import { contactFieldContext, createSecretCipher, customerFieldContext } from '../encryption'
 import { rotateSecrets, type SecretColumn } from '../secret-rotation'
 
 const v1 = { version: 'v1', key: Buffer.alloc(32, 1) }
@@ -95,5 +96,39 @@ describe('rotateSecrets', () => {
     const [summary] = await rotateSecrets({ cipher, columns: [column] })
     expect(summary.rotated).toBe(4)
     expect(oldCipher.decrypt(rows.get('a') as string, ctx('a'))).toBe('changed')
+  })
+})
+
+describe('buildSecretColumns', () => {
+  it('registers system_mail_settings plus all 10 contacts and 3 customers encrypted columns', () => {
+    const columns = buildSecretColumns({} as Parameters<typeof buildSecretColumns>[0])
+    const byName = new Map(columns.map((c) => [c.name, c]))
+
+    expect(columns).toHaveLength(14)
+
+    const contactCols = [
+      'date_of_birth',
+      'birth_place',
+      'address',
+      'religion',
+      'spouse_name',
+      'spouse_occupation',
+      'children_names',
+      'children_occupation',
+      'profiling',
+      'notes',
+    ] as const
+    for (const col of contactCols) {
+      const entry = byName.get(`contacts.${col}`)
+      expect(entry).toBeDefined()
+      expect(entry?.context('row-1')).toBe(contactFieldContext('row-1', col))
+    }
+
+    const customerCols = ['npwp', 'skt', 'notes'] as const
+    for (const col of customerCols) {
+      const entry = byName.get(`customers.${col}`)
+      expect(entry).toBeDefined()
+      expect(entry?.context('row-2')).toBe(customerFieldContext('row-2', col))
+    }
   })
 })

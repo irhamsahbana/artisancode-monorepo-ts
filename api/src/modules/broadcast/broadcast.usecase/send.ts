@@ -2,6 +2,7 @@ import { AppError, ErrorCode } from '@artisancode/types'
 import { and, eq, isNull } from 'drizzle-orm'
 
 import { enqueueWhatsAppSend } from '@/adapter/secondary/queue/whatsapp-send.queue'
+import { contactFieldContext, decryptOptional } from '@/common/encryption'
 import { getExecutor } from '@/common/executor'
 import { getUserContext } from '@/common/store/user-context'
 import { contacts, customers } from '@/db/schema'
@@ -28,14 +29,11 @@ export async function sendBroadcast(
     throw new AppError(ErrorCode.VALIDATION_ERROR, 'Broadcast already sent')
   }
 
-  // 2. Query target audience based on criteria
+  // 2. Query target audience based on criteria (religion is encrypted, filtered in JS below)
   const conditions = [isNull(contacts.deletedAt), isNull(customers.deletedAt)]
 
   if (template.audienceGender) {
     conditions.push(eq(contacts.gender, template.audienceGender))
-  }
-  if (template.audienceReligion) {
-    conditions.push(eq(contacts.religion, template.audienceReligion))
   }
   if (template.audienceSegmentationId) {
     conditions.push(eq(customers.segmentationId, template.audienceSegmentationId))
@@ -46,13 +44,22 @@ export async function sendBroadcast(
     )
   }
 
-  const targetContacts = await exec
+  const candidateContacts = await exec
     .select({
       contactId: contacts.id,
+      religion: contacts.religion,
     })
     .from(contacts)
     .innerJoin(customers, eq(contacts.customerId, customers.id))
     .where(and(...conditions))
+
+  const targetContacts = template.audienceReligion
+    ? candidateContacts.filter(
+        (c) =>
+          decryptOptional(c.religion, contactFieldContext(c.contactId, 'religion')) ===
+          template.audienceReligion,
+      )
+    : candidateContacts
 
   if (targetContacts.length === 0) {
     throw new AppError(ErrorCode.VALIDATION_ERROR, 'No contacts match the audience criteria')

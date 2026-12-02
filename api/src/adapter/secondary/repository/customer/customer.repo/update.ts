@@ -1,5 +1,6 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 
+import { customerFieldContext, encryptOptional } from '@/common/encryption'
 import { getExecutor } from '@/common/executor'
 import { customers } from '@/db/schema'
 import * as Entity from '@/entities/customer.entity'
@@ -25,15 +26,18 @@ export async function updateCustomer(
   if (req.lastContractYear !== undefined) updates.lastContractYear = req.lastContractYear
   if (req.companyType !== undefined) updates.companyType = req.companyType
   if (req.address !== undefined) updates.address = req.address
-  if (req.npwp !== undefined) updates.npwp = req.npwp
-  if (req.skt !== undefined) updates.skt = req.skt
+  if (req.npwp !== undefined)
+    updates.npwp = encryptOptional(req.npwp, customerFieldContext(req.id, 'npwp'))
+  if (req.skt !== undefined)
+    updates.skt = encryptOptional(req.skt, customerFieldContext(req.id, 'skt'))
   if (req.companyEmail !== undefined) updates.companyEmail = req.companyEmail
   if (req.phone !== undefined) updates.phone = req.phone
   if (req.fax !== undefined) updates.fax = req.fax
   if (req.phoneCountryCode !== undefined) updates.phoneCountryCode = req.phoneCountryCode
   if (req.faxCountryCode !== undefined) updates.faxCountryCode = req.faxCountryCode
   if (req.website !== undefined) updates.website = req.website
-  if (req.notes !== undefined) updates.notes = req.notes
+  if (req.notes !== undefined)
+    updates.notes = encryptOptional(req.notes, customerFieldContext(req.id, 'notes'))
 
   const [row] = await getExecutor()
     .update(customers)

@@ -1,3 +1,4 @@
+import { contactFieldContext, encryptOptional } from '@/common/encryption'
 import { getExecutor } from '@/common/executor'
 import { contacts } from '@/db/schema'
 import * as Entity from '@/entities/contact.entity'
@@ -5,7 +6,9 @@ import * as Entity from '@/entities/contact.entity'
 import { ContactRepoDeps } from '../contact.repo'
 
 function toInsertRow(req: Entity.CreateContactReq): typeof contacts.$inferInsert {
+  const id = crypto.randomUUID()
   return {
+    id,
     customerId: req.customer_id,
     name: req.name,
     position: req.position,
@@ -15,17 +18,23 @@ function toInsertRow(req: Entity.CreateContactReq): typeof contacts.$inferInsert
     landline: req.landline,
     landlineCountryCode: req.landline_country_code,
     gender: req.gender,
-    birthPlace: req.birthPlace,
-    dateOfBirth: req.dateOfBirth,
-    religion: req.religion,
+    birthPlace: encryptOptional(req.birthPlace, contactFieldContext(id, 'birth_place')),
+    dateOfBirth: encryptOptional(req.dateOfBirth, contactFieldContext(id, 'date_of_birth')),
+    religion: encryptOptional(req.religion, contactFieldContext(id, 'religion')),
     education: req.education,
-    address: req.address,
-    spouseName: req.spouseName,
-    spouseOccupation: req.spouseOccupation,
-    childrenNames: req.childrenNames,
-    childrenOccupation: req.childrenOccupation,
-    profiling: req.profiling,
-    notes: req.notes,
+    address: encryptOptional(req.address, contactFieldContext(id, 'address')),
+    spouseName: encryptOptional(req.spouseName, contactFieldContext(id, 'spouse_name')),
+    spouseOccupation: encryptOptional(
+      req.spouseOccupation,
+      contactFieldContext(id, 'spouse_occupation'),
+    ),
+    childrenNames: encryptOptional(req.childrenNames, contactFieldContext(id, 'children_names')),
+    childrenOccupation: encryptOptional(
+      req.childrenOccupation,
+      contactFieldContext(id, 'children_occupation'),
+    ),
+    profiling: encryptOptional(req.profiling, contactFieldContext(id, 'profiling')),
+    notes: encryptOptional(req.notes, contactFieldContext(id, 'notes')),
     isPrimary: req.isPrimary ?? false,
   }
 }

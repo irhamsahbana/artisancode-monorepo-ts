@@ -1,5 +1,6 @@
 import { and, eq, isNull } from 'drizzle-orm'
 
+import { contactFieldContext, decryptOptional } from '@/common/encryption'
 import { getExecutor } from '@/common/executor'
 import { WhatsAppSendJobData } from '@/common/queue/whatsapp-send.queue'
 import { env } from '@/config/env'
@@ -61,9 +62,6 @@ export async function processBroadcastSend(
   if (template.audienceGender) {
     conditions.push(eq(contacts.gender, template.audienceGender))
   }
-  if (template.audienceReligion) {
-    conditions.push(eq(contacts.religion, template.audienceReligion))
-  }
   if (template.audienceSegmentationId) {
     conditions.push(eq(customers.segmentationId, template.audienceSegmentationId))
   }
@@ -73,16 +71,25 @@ export async function processBroadcastSend(
     )
   }
 
-  const targetContacts = await exec
+  const candidateContacts = await exec
     .select({
       contactId: contacts.id,
       contactName: contacts.name,
       whatsapp: contacts.whatsapp,
+      religion: contacts.religion,
       gender: contacts.gender,
     })
     .from(contacts)
     .innerJoin(customers, eq(contacts.customerId, customers.id))
     .where(and(...conditions))
+
+  const targetContacts = template.audienceReligion
+    ? candidateContacts.filter(
+        (c) =>
+          decryptOptional(c.religion, contactFieldContext(c.contactId, 'religion')) ===
+          template.audienceReligion,
+      )
+    : candidateContacts
 
   const provider = getWhatsAppProvider()
   const { SEND_DELAY_MIN_MS, SEND_DELAY_MAX_MS } = env.WHATSAPP
