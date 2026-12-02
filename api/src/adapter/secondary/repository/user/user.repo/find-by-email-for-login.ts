@@ -1,10 +1,10 @@
-import { eq, and, isNull } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 
 import { getExecutor } from '@/common/executor'
 import { users } from '@/db/schema'
 import * as Entity from '@/entities/user.entity'
 
-export async function findUserByUsernameForLogin(
+export async function findUserByEmailForLogin(
   email: string,
 ): Promise<(Entity.User & { password: string }) | null> {
   const [row] = await getExecutor()

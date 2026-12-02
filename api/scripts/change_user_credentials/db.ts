@@ -7,14 +7,12 @@ import { client, db } from '../../src/db/seed/client'
 export interface UserSummary {
   id: string
   name: string
-  username: string
   email: string
 }
 
 const columns = {
   id: users.id,
   name: users.name,
-  username: users.username,
   email: users.email,
 }
 
@@ -29,7 +27,7 @@ export async function searchUsers(query: string): Promise<UserSummary[]> {
     .where(
       and(
         isNull(users.deletedAt),
-        or(ilike(users.email, pattern), ilike(users.username, pattern)),
+        or(ilike(users.email, pattern), ilike(users.name, pattern)),
       ),
     )
 }

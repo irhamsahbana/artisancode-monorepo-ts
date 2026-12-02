@@ -14,7 +14,6 @@ export async function createUser(
     .insert(users)
     .values({
       name: req.name,
-      username: req.username,
       email: req.email,
       password: req.password,
       // Always store without the local trunk "0" — see find-by-phone.ts.

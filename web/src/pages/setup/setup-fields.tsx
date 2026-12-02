@@ -54,19 +54,6 @@ export function SetupFields({ control }: { control: Control<FormValues> }) {
       />
       <FormField
         control={control}
-        name="username"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Username</FormLabel>
-            <FormControl>
-              <Input placeholder="admin" autoComplete="username" {...field} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={control}
         name="email"
         render={({ field }) => (
           <FormItem>

@@ -9,7 +9,7 @@ import { createUserHandler } from '../user.handler'
 describe('UserHandler - findList', () => {
   const mockUsecase = {
     findList: mock(async () => ({
-      items: [{ id: 'u-1', username: 'john' }],
+      items: [{ id: 'u-1', name: 'John', email: 'john@crm.com' }],
       pagination: { total: 1, page: 1, per_page: 10 },
     })),
   } as unknown as IUserUsecase

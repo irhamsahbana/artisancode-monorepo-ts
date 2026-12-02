@@ -17,7 +17,6 @@ export async function completeSetup(deps: SetupUsecaseDeps, req: SetupReq): Prom
   }
 
   const adminEmail = req.email.trim().toLowerCase()
-  const adminUsername = req.username.trim().toLowerCase()
 
   const session = await d.repo.withSetupLock(async () => {
     const lockedCount = await d.repo.countUsers()
@@ -27,7 +26,6 @@ export async function completeSetup(deps: SetupUsecaseDeps, req: SetupReq): Prom
 
     const user = await d.repo.createInitialAdmin({
       name: req.name.trim(),
-      username: adminUsername,
       email: adminEmail,
       password: req.password,
     })

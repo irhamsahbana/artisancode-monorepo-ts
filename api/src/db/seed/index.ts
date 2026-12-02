@@ -49,7 +49,6 @@ async function main() {
   console.log('================================================================================')
   for (const cred of credentials) {
     console.log(`  Nama     : ${cred.name}`)
-    console.log(`  Username : ${cred.username}`)
     console.log(`  Email    : ${cred.email}`)
     console.log(`  Telepon  : ${cred.phone}`)
     console.log(`  Role     : ${cred.role}`)

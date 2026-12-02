@@ -8,7 +8,7 @@ import { createUserHandler } from '../user.handler'
 
 describe('UserHandler - findById', () => {
   const mockUsecase = {
-    findById: mock(async () => ({ id: 'u-1', username: 'john' })),
+    findById: mock(async () => ({ id: 'u-1', name: 'John', email: 'john@crm.com' })),
   } as unknown as IUserUsecase
 
   const handler = createUserHandler(mockUsecase)

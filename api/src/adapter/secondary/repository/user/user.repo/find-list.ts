@@ -1,4 +1,4 @@
-import { eq, and, isNull, sql } from 'drizzle-orm'
+import { and, eq, ilike, isNull, or, sql } from 'drizzle-orm'
 
 import { getExecutor } from '@/common/executor'
 import { users } from '@/db/schema'
@@ -19,8 +19,10 @@ export async function findUserList(
   if (rest.id) {
     conditions.push(eq(users.id, rest.id))
   }
-  if (rest.username) {
-    conditions.push(eq(users.username, rest.username))
+  if (rest.q) {
+    const pattern = `%${rest.q}%`
+    const searchFilter = or(ilike(users.name, pattern), ilike(users.email, pattern))
+    if (searchFilter) conditions.push(searchFilter)
   }
 
   const where = and(...conditions)

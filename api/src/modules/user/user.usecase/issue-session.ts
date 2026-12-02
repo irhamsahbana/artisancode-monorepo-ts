@@ -11,7 +11,6 @@ export async function issueSession(user: Entity.User): Promise<Entity.LoginRes> 
     id: user.id,
     role_id: user.roleId,
     name: user.name,
-    username: user.username,
   })
   const refreshToken = generateRefreshToken({ id: user.id })
   await setCachedRefreshToken(refreshToken, user.id)

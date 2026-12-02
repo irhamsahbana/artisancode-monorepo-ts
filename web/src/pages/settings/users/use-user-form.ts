@@ -43,7 +43,6 @@ export function useUserForm(
         editing
           ? {
               name: editing.name,
-              username: editing.username,
               email: editing.email,
               phone: editing.phone,
               countryCode: editing.countryCode || DEFAULT_COUNTRY_CODE,
@@ -89,7 +88,6 @@ export function useUserForm(
     create(
       {
         name: values.name,
-        username: values.username ?? "",
         email: values.email,
         phone: localPhoneDigits(values.phone),
         country_code: values.countryCode,

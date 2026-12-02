@@ -8,14 +8,14 @@ import { createUserHandler } from '../user.handler'
 
 describe('UserHandler - create', () => {
   const mockUsecase = {
-    create: mock(async () => ({ id: 'u-1', username: 'john', email: 'john@crm.com' })),
+    create: mock(async () => ({ id: 'u-1', name: 'John', email: 'john@crm.com' })),
   } as unknown as IUserUsecase
 
   const handler = createUserHandler(mockUsecase)
   const app = new Hono<AppEnv>()
   app.post('/', (c) => {
     c.set('body', {
-      username: 'john',
+      name: 'John',
       email: 'john@crm.com',
       password: 'secret',
       role_ids: [],

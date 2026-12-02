@@ -3,7 +3,6 @@ import type { LoginRes, User } from '@/entities/user.entity'
 export interface SetupReq {
   token: string
   name: string
-  username: string
   email: string
   password: string
 }
@@ -15,12 +14,7 @@ export interface SetupStatusRes {
 export interface ISetupRepo {
   countUsers(): Promise<number>
   withSetupLock<T>(fn: () => Promise<T>): Promise<T>
-  createInitialAdmin(data: {
-    name: string
-    username: string
-    email: string
-    password: string
-  }): Promise<User>
+  createInitialAdmin(data: { name: string; email: string; password: string }): Promise<User>
 }
 
 export interface ISetupUsecase {

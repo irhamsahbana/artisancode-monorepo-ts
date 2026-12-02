@@ -14,7 +14,6 @@ describe('WhatsAppLoginHandler - status', () => {
       id: 'u-1',
       roleId: 'role-1',
       name: 'Admin Wika',
-      username: 'admin',
       email: 'admin@wika.co.id',
       phone: '08123456789',
       countryCode: '62',

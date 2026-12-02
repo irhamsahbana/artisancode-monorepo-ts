@@ -77,11 +77,6 @@ export function UserList() {
       ),
     },
     {
-      key: "username",
-      label: "Username",
-      render: (u) => u.username,
-    },
-    {
       key: "role",
       label: "Role",
       render: (u) => <Badge variant="outline">{roleName(u.roleId)}</Badge>,

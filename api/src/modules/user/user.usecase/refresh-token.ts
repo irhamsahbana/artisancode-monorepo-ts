@@ -39,7 +39,6 @@ export async function refreshUserToken(
     id: user.id,
     role_id: user.roleId,
     name: user.name,
-    username: user.username,
   })
   const refreshToken = generateRefreshToken({ id: user.id })
   await setCachedRefreshToken(refreshToken, user.id)

@@ -10,7 +10,6 @@ function fakeUser(overrides: Partial<User> = {}): User {
     id: 'u-1',
     roleId: 'r-1',
     name: 'Andi',
-    username: 'andi',
     email: 'old@wika.test',
     phone: '628123456789',
     countryCode: '62',

@@ -7,7 +7,6 @@ export const UserStatuses: UserStatus[] = ['active', 'inactive']
 
 export interface CreateUserReq {
   name: string
-  username: string
   email: string
   password: string
   phone: string
@@ -41,7 +40,7 @@ export interface UpdateUserReq {
 
 export interface GetUserReq {
   id?: string
-  username?: string
+  q?: string
   pagination?: PaginationQuery
 }
 
@@ -49,7 +48,6 @@ export interface User extends BaseEntity {
   id: string
   roleId: string
   name: string
-  username: string
   email: string
   phone: string
   countryCode: string
@@ -75,7 +73,6 @@ export interface RefreshTokenReq {
 export interface RegisterReq {
   company_name: string
   name: string
-  username: string
   email: string
   password: string
   phone: string
@@ -88,7 +85,6 @@ export interface RegisterRes {
   }
   user: {
     id: string
-    username: string
     email: string
   }
 }

@@ -23,7 +23,7 @@ export function findUserListHandler(usecase: IUserUsecase) {
     }
 
     if (q) {
-      payload.username = q
+      payload.q = q
     }
     const data = await usecase.findList(payload)
     return c.json(responseSuccess(data))

@@ -10,7 +10,7 @@ export async function loginUser(
   deps: UserUsecaseDeps,
   req: Entity.LoginReq,
 ): Promise<Entity.LoginRes | null> {
-  const user = await deps.repo.findByUsernameForLogin(req.email)
+  const user = await deps.repo.findByEmailForLogin(req.email)
   if (!user) return null
 
   const isValid = await comparePassword(req.password, user.password)

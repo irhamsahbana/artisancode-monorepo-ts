@@ -11,7 +11,6 @@ function createFakeUser(overrides: Partial<User> = {}): User {
     id: 'user-1',
     roleId: 'role-admin',
     name: 'Admin User',
-    username: 'admin',
     email: 'admin@wika.test',
     phone: '',
     countryCode: '62',
@@ -56,7 +55,6 @@ function makeDeps(userCountRef: { value: number }) {
       userCountRef.value += 1
       return createFakeUser({
         name: data.name,
-        username: data.username,
         email: data.email,
       })
     }),
@@ -95,7 +93,6 @@ describe('SetupUsecase', () => {
       await usecase.setup({
         token: 'wrong-token',
         name: 'Admin',
-        username: 'admin',
         email: 'admin@wika.test',
         password: 'password123',
       })
@@ -117,14 +114,12 @@ describe('SetupUsecase', () => {
     const res = await usecase.setup({
       token,
       name: '  Super Admin  ',
-      username: ' Admin ',
       email: ' ADMIN@Wika.Test ',
       password: 'password123',
     })
 
     expect(res.token).toBe('jwt-token')
     expect(res.email).toBe('admin@wika.test')
-    expect(res.username).toBe('admin')
     expect(issueSessionFn).toHaveBeenCalledTimes(1)
     expect(tokenStore.hasToken()).toBe(false)
     expect((await usecase.getStatus()).needsSetup).toBe(false)
@@ -134,7 +129,6 @@ describe('SetupUsecase', () => {
       await usecase.setup({
         token,
         name: 'Another',
-        username: 'another',
         email: 'other@wika.test',
         password: 'password123',
       })
@@ -154,7 +148,6 @@ describe('SetupUsecase', () => {
     const payload = {
       token,
       name: 'Admin',
-      username: 'admin',
       email: 'admin@wika.test',
       password: 'password123',
     }

@@ -13,7 +13,6 @@ export interface SetupStatusRes {
 export interface SetupReq {
   token: string;
   name: string;
-  username: string;
   email: string;
   password: string;
 }

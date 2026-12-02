@@ -6,7 +6,6 @@ interface JwtPayload {
   id: string
   role_id: string
   name: string
-  username: string
 }
 
 export const generateToken = (payload: JwtPayload): string => {

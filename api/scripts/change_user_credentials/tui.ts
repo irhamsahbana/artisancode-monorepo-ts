@@ -61,8 +61,8 @@ export async function selectUser(matches: UserSummary[]): Promise<UserSummary | 
     height: Math.min(matches.length, 8) * 2,
     showScrollIndicator: true,
     options: matches.map((u) => ({
-      name: u.name || u.username || '(tanpa nama)',
-      description: `${u.username} <${u.email}>`,
+      name: u.name || '(tanpa nama)',
+      description: u.email,
     })),
   })
   box.add(select)

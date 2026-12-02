@@ -9,7 +9,7 @@ import { createUserHandler } from '../user.handler'
 describe('UserHandler - login', () => {
   const mockUsecase = {
     login: mock(async () => ({
-      user: { id: 'u-1', username: 'admin', email: 'admin@crm.com' },
+      user: { id: 'u-1', name: 'Admin', email: 'admin@crm.com' },
       tokens: { access_token: 'acc-token', refresh_token: 'ref-token' },
     })),
   } as unknown as IUserUsecase
@@ -17,7 +17,7 @@ describe('UserHandler - login', () => {
   const handler = createUserHandler(mockUsecase)
   const app = new Hono<AppEnv>()
   app.post('/login', (c) => {
-    c.set('body', { username: 'admin', password: 'password' } as any)
+    c.set('body', { email: 'admin@crm.com', password: 'password' } as any)
     return handler.login(c)
   })
 

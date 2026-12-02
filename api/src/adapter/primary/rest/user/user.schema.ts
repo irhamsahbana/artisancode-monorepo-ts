@@ -4,7 +4,6 @@ import { UserStatuses } from '@/entities/user.entity'
 
 export const createUserSchema = z.object({
   name: z.string().min(3).max(100),
-  username: z.string().min(3).max(50),
   password: z.string().min(6).max(100),
   email: z.email(),
   phone: z.string().max(20),
@@ -25,7 +24,6 @@ export const updateUserSchema = z.object({
 export const registerSchema = z.object({
   company_name: z.string().min(3).max(100),
   name: z.string().min(3).max(100),
-  username: z.string().min(3).max(50),
   email: z.email(),
   password: z.string().min(6).max(100),
   phone: z.string().max(20),

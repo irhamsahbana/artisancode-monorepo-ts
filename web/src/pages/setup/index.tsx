@@ -32,7 +32,6 @@ export function Setup() {
       {
         token: values.token,
         name: values.name,
-        username: values.username,
         email: values.email,
         password: values.password,
       },

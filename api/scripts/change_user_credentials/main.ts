@@ -7,7 +7,7 @@ const MIN_PASSWORD_LENGTH = 6 // matches user.schema.ts's new_password/password 
 const emailSchema = z.email() // same validator as user.schema.ts
 
 export async function main(): Promise<void> {
-  const query = await promptText('Find user', 'search by email or username, leave empty to list all')
+  const query = await promptText('Find user', 'search by email or name, leave empty to list all')
   const matches = await searchUsers(query)
 
   if (matches.length === 0) {

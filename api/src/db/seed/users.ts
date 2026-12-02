@@ -12,7 +12,6 @@ const { users } = schema
 
 export interface SeededUserCredential {
   name: string
-  username: string
   email: string
   phone: string
   role: string
@@ -30,8 +29,8 @@ function generateRandomPassword(length = 12): string {
 }
 
 interface SeedUserConfig {
+  seedKey: string
   name: string
-  username: string
   email: string
   rawPhone: string
   countryCode: string
@@ -40,24 +39,24 @@ interface SeedUserConfig {
 
 export const SEED_USERS: SeedUserConfig[] = [
   {
+    seedKey: 'IRHAM',
     name: 'Irham',
-    username: 'irham',
     email: 'irham@wika.demo',
     rawPhone: '82188449289',
     countryCode: '62',
     isProtected: true,
   },
   {
+    seedKey: 'FAHRI',
     name: 'Fahri',
-    username: 'fahri',
     email: 'fahri@wika.demo',
     rawPhone: '85224377879',
     countryCode: '62',
     isProtected: true,
   },
   {
+    seedKey: 'ADMIN',
     name: 'Administrator',
-    username: 'admin',
     email: 'admin@wika.demo',
     rawPhone: '',
     countryCode: '62',
@@ -77,11 +76,10 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
   }
 
   for (const userConfig of SEED_USERS) {
-    // Fixed password via SEED_PASSWORD_<USERNAME> (e.g. SEED_PASSWORD_FAHRI) so re-seeding
+    // Fixed password via SEED_PASSWORD_<KEY> (e.g. SEED_PASSWORD_FAHRI) so re-seeding
     // keeps it; falls back to a random one that is printed at the end of the seed run.
     const rawPassword =
-      process.env[`SEED_PASSWORD_${userConfig.username.toUpperCase()}`] ||
-      generateRandomPassword(12)
+      process.env[`SEED_PASSWORD_${userConfig.seedKey}`] || generateRandomPassword(12)
     const hashedPassword = await hashPassword(rawPassword)
 
     const normalizedPhone = userConfig.rawPhone
@@ -92,10 +90,7 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
       where: (t, { eq: eqOp, or: orOp }) =>
         orOp(
           eqOp(t.email, userConfig.email),
-          eqOp(t.username, userConfig.username),
-          ...(userConfig.username === 'fahri'
-            ? [eqOp(t.email, 'amri@wika.demo'), eqOp(t.username, 'amri')]
-            : []),
+          ...(userConfig.seedKey === 'FAHRI' ? [eqOp(t.email, 'amri@wika.demo')] : []),
           ...(normalizedPhone ? [eqOp(t.phone, normalizedPhone)] : []),
         ),
     })
@@ -106,7 +101,6 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
         .update(users)
         .set({
           name: userConfig.name,
-          username: userConfig.username,
           email: userConfig.email,
           password: hashedPassword,
           phone: normalizedPhone,
@@ -120,7 +114,6 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
       await db.insert(users).values({
         roleId,
         name: userConfig.name,
-        username: userConfig.username,
         email: userConfig.email,
         password: hashedPassword,
         phone: normalizedPhone,
@@ -135,7 +128,6 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
 
     credentials.push({
       name: userConfig.name,
-      username: userConfig.username,
       email: userConfig.email,
       phone: normalizedPhone ? `+${userConfig.countryCode} ${normalizedPhone}` : '-',
       role: 'Admin',

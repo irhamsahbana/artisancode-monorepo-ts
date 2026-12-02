@@ -6,7 +6,6 @@ export interface UserAccount {
   id: string
   roleId: string
   name: string
-  username: string
   email: string
   phone: string
   countryCode: string
@@ -18,7 +17,6 @@ export interface UserAccount {
 
 export interface CreateUserAccountReq {
   name: string
-  username: string
   email: string
   password: string
   phone: string

@@ -6,7 +6,6 @@ import type { User } from '@/entities/user.entity'
 
 export async function createInitialAdmin(data: {
   name: string
-  username: string
   email: string
   password: string
 }): Promise<User> {
@@ -19,7 +18,6 @@ export async function createInitialAdmin(data: {
     .insert(users)
     .values({
       name: data.name,
-      username: data.username,
       email: data.email,
       password: hashedPassword,
       phone: '',

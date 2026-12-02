@@ -269,7 +269,6 @@ CREATE TABLE "users" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"role_id" uuid NOT NULL,
 	"name" text DEFAULT '' NOT NULL,
-	"username" text NOT NULL,
 	"email" text NOT NULL,
 	"password" text NOT NULL,
 	"phone" text DEFAULT '' NOT NULL,
@@ -279,7 +278,6 @@ CREATE TABLE "users" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"deleted_at" timestamp with time zone,
-	CONSTRAINT "users_username_unique" UNIQUE("username"),
 	CONSTRAINT "users_email_unique" UNIQUE("email")
 );
 --> statement-breakpoint
