@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form } from "@/components/ui/form";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHasPermission } from "@/hooks/use-auth";
 import {
   useBusinessProfile,
@@ -73,7 +74,11 @@ export function BusinessProfile() {
       <Card>
         <CardContent className="pt-6">
           {isLoading ? (
-            <p className="text-sm text-muted-foreground">Memuat...</p>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {Array.from({ length: 6 }, (_, i) => (
+                <Skeleton key={i} className="h-10 w-full" />
+              ))}
+            </div>
           ) : (
             <Form {...form}>
               <form

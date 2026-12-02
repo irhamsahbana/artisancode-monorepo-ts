@@ -10,16 +10,9 @@ import {
 import * as React from "react";
 import { toast } from "sonner";
 
+import { SheetBase } from "@/components/shared/sheet-base";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { customerService } from "@/services/customer";
 
 import type {
@@ -141,21 +134,84 @@ export function CustomerImportDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+    <SheetBase
+      open={open}
+      onOpenChange={handleOpenChange}
+      dialogClassName="sm:max-w-4xl"
+      header={
+        <SheetBase.Header>
+          <SheetBase.Title className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-primary" />
             Import Data Pelanggan & Key Person
-          </DialogTitle>
-          <DialogDescription>
+          </SheetBase.Title>
+          <SheetBase.Description>
             {step === 1 &&
               "Unggah berkas Excel (.xlsx) untuk menambahkan data pelanggan dan kontak PIC secara massal."}
             {step === 2 &&
               "Periksa hasil analisis data sebelum dieksekusi ke dalam basis data CRM."}
             {step === 3 && "Ringkasan proses impor data pelanggan."}
-          </DialogDescription>
-        </DialogHeader>
+          </SheetBase.Description>
+        </SheetBase.Header>
+      }
+      footer={
+        <>
+          {step === 1 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => handleOpenChange(false)}
+              className="w-full sm:w-auto"
+            >
+              Batal
+            </Button>
+          )}
+
+          {step === 2 && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setStep(1)}
+                disabled={isImporting}
+                className="w-full sm:w-auto"
+              >
+                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                Ganti File
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleExecuteImport}
+                disabled={
+                  isImporting ||
+                  ((dryRunResult?.validCustomers ?? 0) === 0 &&
+                    (dryRunResult?.validKeyPersons ?? 0) === 0)
+                }
+                className="w-full sm:w-auto"
+              >
+                {isImporting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Memproses Impor...
+                  </>
+                ) : (
+                  "Proses Impor ke CRM"
+                )}
+              </Button>
+            </>
+          )}
+
+          {step === 3 && (
+            <Button
+              size="sm"
+              onClick={() => handleOpenChange(false)}
+              className="w-full sm:w-auto ml-auto"
+            >
+              Selesai & Lihat Data
+            </Button>
+          )}
+        </>
+      }
+    >
 
         {/* STEP 1: UPLOAD & DOWNLOAD TEMPLATE */}
         {step === 1 && (
@@ -603,64 +659,6 @@ export function CustomerImportDialog({
           </div>
         )}
 
-        {/* DIALOG FOOTERS */}
-        <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-between items-center gap-2 pt-2 border-t">
-          {step === 1 && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => handleOpenChange(false)}
-              className="w-full sm:w-auto"
-            >
-              Batal
-            </Button>
-          )}
-
-          {step === 2 && (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setStep(1)}
-                disabled={isImporting}
-                className="w-full sm:w-auto"
-              >
-                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                Ganti File
-              </Button>
-              <Button
-                size="sm"
-                onClick={handleExecuteImport}
-                disabled={
-                  isImporting ||
-                  ((dryRunResult?.validCustomers ?? 0) === 0 &&
-                    (dryRunResult?.validKeyPersons ?? 0) === 0)
-                }
-                className="w-full sm:w-auto"
-              >
-                {isImporting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Memproses Impor...
-                  </>
-                ) : (
-                  "Proses Impor ke CRM"
-                )}
-              </Button>
-            </>
-          )}
-
-          {step === 3 && (
-            <Button
-              size="sm"
-              onClick={() => handleOpenChange(false)}
-              className="w-full sm:w-auto ml-auto"
-            >
-              Selesai & Lihat Data
-            </Button>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </SheetBase>
   );
 }

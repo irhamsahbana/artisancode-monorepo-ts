@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -7,15 +8,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 import { EmptyState } from "../empty-state";
 
 import type { Column } from "./types";
 
+const SKELETON_ROWS = 5;
+const SKELETON_WIDTHS = ["w-32", "w-24", "w-40", "w-20", "w-28"];
+
 interface Props<T> {
   columns: Column<T>[];
   rows: T[];
   loading?: boolean;
+  refreshing?: boolean;
   page: number;
   totalPages: number;
   totalCount: number;
@@ -26,6 +32,7 @@ export function DataTableDesktopView<T>({
   columns,
   rows,
   loading,
+  refreshing,
   page,
   totalPages,
   totalCount,
@@ -48,15 +55,29 @@ export function DataTableDesktopView<T>({
               ))}
             </TableRow>
           </TableHeader>
-          <TableBody>
+          <TableBody
+            aria-busy={loading || refreshing}
+            className={cn(refreshing && "opacity-60 transition-opacity")}
+          >
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={columns.length}>
-                  <p className="py-6 text-center text-sm text-muted-foreground">
-                    Memuat...
-                  </p>
-                </TableCell>
-              </TableRow>
+              Array.from({ length: SKELETON_ROWS }, (_, i) => (
+                <TableRow key={i} className="hover:bg-transparent">
+                  {columns.map((c, ci) => (
+                    <TableCell key={c.key} className={c.className}>
+                      <Skeleton
+                        className={
+                          c.key === "__actions"
+                            ? "ml-auto size-9"
+                            : cn(
+                                "h-5",
+                                SKELETON_WIDTHS[ci % SKELETON_WIDTHS.length],
+                              )
+                        }
+                      />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
             ) : rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length}>

@@ -26,6 +26,8 @@ interface Props<T> {
   onLoadMore?: () => void;
   actions?: (row: T) => React.ReactNode;
   loading?: boolean;
+  refreshing?: boolean;
+  loadingMore?: boolean;
 }
 
 // Server-driven: `data`/`loadedData` are already the fetched page(s) — no
@@ -48,6 +50,8 @@ export function DataTable<T>({
   onLoadMore,
   actions,
   loading,
+  refreshing,
+  loadingMore,
 }: Props<T>) {
   const isMobile = useIsMobile();
 
@@ -83,6 +87,8 @@ export function DataTable<T>({
           columns={allColumns}
           rows={loadedData ?? data}
           loading={loading}
+          refreshing={refreshing}
+          loadingMore={loadingMore}
           hasMore={hasMore}
           onLoadMore={onLoadMore}
         />
@@ -91,6 +97,7 @@ export function DataTable<T>({
           columns={allColumns}
           rows={data}
           loading={loading}
+          refreshing={refreshing}
           page={page}
           totalPages={totalPages}
           totalCount={totalCount}

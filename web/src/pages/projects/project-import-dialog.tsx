@@ -10,16 +10,9 @@ import {
 import * as React from "react";
 import { toast } from "sonner";
 
+import { SheetBase } from "@/components/shared/sheet-base";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { formatRupiah } from "@/pages/projects/project-status";
 import { projectService } from "@/services/project";
 
@@ -147,21 +140,85 @@ export function ProjectImportDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col p-6 overflow-hidden">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg">
+    <SheetBase
+      open={open}
+      onOpenChange={handleOpenChange}
+      dialogClassName="sm:max-w-3xl"
+      header={
+        <SheetBase.Header>
+          <SheetBase.Title className="flex items-center gap-2 text-lg">
             <FileSpreadsheet className="h-5 w-5 text-primary" />
             Import Data Proyek & Kebutuhan Produk (Excel)
-          </DialogTitle>
-          <DialogDescription>
+          </SheetBase.Title>
+          <SheetBase.Description>
             {step === 1 &&
               "Unggah berkas Excel (.xlsx) untuk menambahkan data proyek dan kebutuhan produk secara massal."}
             {step === 2 &&
               "Periksa hasil analisis data sebelum dieksekusi ke dalam database CRM."}
             {step === 3 && "Ringkasan hasil impor data proyek."}
-          </DialogDescription>
-        </DialogHeader>
+          </SheetBase.Description>
+        </SheetBase.Header>
+      }
+      footer={
+        <>
+          {step === 1 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => handleOpenChange(false)}
+            >
+              Batal
+            </Button>
+          )}
+
+          {step === 2 && (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setStep(1)}
+                disabled={isImporting}
+              >
+                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                Ganti Berkas
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleOpenChange(false)}
+                disabled={isImporting}
+              >
+                Batal
+              </Button>
+              <Button
+                size="sm"
+                onClick={handleExecuteImport}
+                disabled={
+                  isImporting ||
+                  !dryRunResult ||
+                  dryRunResult.validProjects === 0
+                }
+              >
+                {isImporting ? (
+                  <>
+                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                    Memproses...
+                  </>
+                ) : (
+                  "Mulai Impor Proyek"
+                )}
+              </Button>
+            </>
+          )}
+
+          {step === 3 && (
+            <Button size="sm" onClick={handleFinish}>
+              Selesai & Muat Ulang
+            </Button>
+          )}
+        </>
+      }
+    >
 
         {/* STEP 1: UPLOAD & DOWNLOAD TEMPLATE */}
         {step === 1 && (
@@ -597,72 +654,6 @@ export function ProjectImportDialog({
           </div>
         )}
 
-        <DialogFooter className="border-t pt-4 flex flex-row items-center justify-between sm:justify-between w-full">
-          {step === 1 && (
-            <>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleOpenChange(false)}
-              >
-                Batal
-              </Button>
-              <div />
-            </>
-          )}
-
-          {step === 2 && (
-            <>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setStep(1)}
-                disabled={isImporting}
-              >
-                <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
-                Ganti Berkas
-              </Button>
-
-              <div className="flex gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleOpenChange(false)}
-                  disabled={isImporting}
-                >
-                  Batal
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={handleExecuteImport}
-                  disabled={
-                    isImporting ||
-                    !dryRunResult ||
-                    dryRunResult.validProjects === 0
-                  }
-                >
-                  {isImporting ? (
-                    <>
-                      <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-                      Memproses...
-                    </>
-                  ) : (
-                    "Mulai Impor Proyek"
-                  )}
-                </Button>
-              </div>
-            </>
-          )}
-
-          {step === 3 && (
-            <div className="w-full flex justify-end">
-              <Button size="sm" onClick={handleFinish}>
-                Selesai & Muat Ulang
-              </Button>
-            </div>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </SheetBase>
   );
 }

@@ -5,6 +5,7 @@ import { LocationView } from "@/components/projects/location-view";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHasPermission } from "@/hooks/use-auth";
 import { useContact } from "@/hooks/use-contacts";
 import { useCustomers } from "@/hooks/use-customers";
@@ -45,7 +46,12 @@ export function ProjectDetail() {
   );
 
   if (isLoading)
-    return <p className="text-sm text-muted-foreground">Memuat...</p>;
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-48 w-full rounded-lg" />
+      </div>
+    );
   if (!project)
     return (
       <p className="text-sm text-muted-foreground">Proyek tidak ditemukan.</p>

@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHasPermission } from "@/hooks/use-auth";
 import { useContacts } from "@/hooks/use-contacts";
 import { useCustomer } from "@/hooks/use-customers";
@@ -49,7 +50,12 @@ export function CustomerDetail() {
   const wonProjects = wonProjectsData?.items ?? [];
 
   if (isLoading)
-    return <p className="text-sm text-muted-foreground">Memuat...</p>;
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-48 w-full rounded-lg" />
+      </div>
+    );
   if (!customer)
     return (
       <p className="text-sm text-muted-foreground">

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHasPermission } from "@/hooks/use-auth";
 import { useContact, useContactSearch } from "@/hooks/use-contacts";
 import { useRatings } from "@/hooks/use-ratings";
@@ -40,7 +41,12 @@ export function ContactProfile() {
   );
 
   if (isLoading)
-    return <p className="text-sm text-muted-foreground">Memuat...</p>;
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-40 w-full rounded-lg" />
+      </div>
+    );
   if (!contact)
     return (
       <p className="text-sm text-muted-foreground">
