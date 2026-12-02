@@ -33,8 +33,7 @@ export function createWhatsAppLoginRepo(): IWhatsAppLoginRepo {
   return {
     create: (req) =>
       withSpan('WhatsAppLoginRepo.create', () => createWhatsAppLoginRequest(deps, req)),
-    findById: (id) =>
-      withSpan('WhatsAppLoginRepo.findById', () => findWhatsAppLoginById(deps, id)),
+    findById: (id) => withSpan('WhatsAppLoginRepo.findById', () => findWhatsAppLoginById(deps, id)),
     findByConfirmToken: (token) =>
       withSpan('WhatsAppLoginRepo.findByConfirmToken', () =>
         findWhatsAppLoginByConfirmToken(deps, token),

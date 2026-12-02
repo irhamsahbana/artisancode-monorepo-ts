@@ -54,8 +54,7 @@ export function createContactRepo(): IContactRepo {
     findById: (id) => withSpan('ContactRepo.findById', () => findContactById(deps, id)),
     findList: (req) => withSpan('ContactRepo.findList', () => findContactList(deps, req)),
     search: (q) => withSpan('ContactRepo.search', () => searchContacts(q)),
-    searchPersons: (req) =>
-      withSpan('ContactRepo.searchPersons', () => searchContactPersons(req)),
+    searchPersons: (req) => withSpan('ContactRepo.searchPersons', () => searchContactPersons(req)),
     update: (req) => withSpan('ContactRepo.update', () => updateContact(deps, req)),
     delete: (id) => withSpan('ContactRepo.delete', () => deleteContact(id)),
   }

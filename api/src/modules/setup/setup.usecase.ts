@@ -1,6 +1,11 @@
 import { withSpan } from '@artisancode/observability'
 
-import type { ISetupRepo, ISetupUsecase, SetupReq, SetupStatusRes } from '@/contracts/setup.contract'
+import type {
+  ISetupRepo,
+  ISetupUsecase,
+  SetupReq,
+  SetupStatusRes,
+} from '@/contracts/setup.contract'
 import type { LoginRes } from '@/entities/user.entity'
 import type { issueSession } from '@/modules/user/user.usecase/issue-session'
 
@@ -41,9 +46,7 @@ export class SetupUsecase implements ISetupUsecase {
   }
 
   public async initSetupTokenIfNeeded(): Promise<string | null> {
-    return withSpan('SetupUsecase.initSetupTokenIfNeeded', () =>
-      initSetupTokenIfNeeded(this.deps),
-    )
+    return withSpan('SetupUsecase.initSetupTokenIfNeeded', () => initSetupTokenIfNeeded(this.deps))
   }
 
   public async getStatus(): Promise<SetupStatusRes> {

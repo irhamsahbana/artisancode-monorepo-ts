@@ -61,7 +61,9 @@ export function createProjectUsecase(
     delete: (id) => withSpan('ProjectUsecase.delete', () => deleteProject(deps, id)),
     createVisit: (req) => withSpan('ProjectUsecase.createVisit', () => createVisit(deps, req)),
     findVisitsByProjectId: (projectId) =>
-      withSpan('ProjectUsecase.findVisitsByProjectId', () => findVisitsByProjectId(deps, projectId)),
+      withSpan('ProjectUsecase.findVisitsByProjectId', () =>
+        findVisitsByProjectId(deps, projectId),
+      ),
     findAllVisits: () => withSpan('ProjectUsecase.findAllVisits', () => findAllVisits(deps)),
     generateTemplate: () =>
       withSpan('ProjectUsecase.generateTemplate', () => generateTemplate(deps)),

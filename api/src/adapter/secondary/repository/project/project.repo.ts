@@ -73,8 +73,7 @@ export function createProjectRepo(): IProjectRepo {
     create: (req) => withSpan('ProjectRepo.create', () => createProject(deps, req)),
     findById: (id) => withSpan('ProjectRepo.findById', () => findProjectById(deps, id)),
     findList: (req) => withSpan('ProjectRepo.findList', () => findProjectList(deps, req)),
-    findMapMarkers: () =>
-      withSpan('ProjectRepo.findMapMarkers', () => findProjectMapMarkers(deps)),
+    findMapMarkers: () => withSpan('ProjectRepo.findMapMarkers', () => findProjectMapMarkers(deps)),
     update: (req) => withSpan('ProjectRepo.update', () => updateProject(deps, req)),
     delete: (id) => withSpan('ProjectRepo.delete', () => deleteProject(id)),
     createVisit: (req) => withSpan('ProjectRepo.createVisit', () => createProjectVisit(deps, req)),

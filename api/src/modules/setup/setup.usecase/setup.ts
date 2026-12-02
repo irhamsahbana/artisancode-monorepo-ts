@@ -19,7 +19,7 @@ export async function completeSetup(deps: SetupUsecaseDeps, req: SetupReq): Prom
   const adminEmail = req.email.trim().toLowerCase()
   const adminUsername = req.username.trim().toLowerCase()
 
-  return await d.repo.withSetupLock(async () => {
+  const session = await d.repo.withSetupLock(async () => {
     const lockedCount = await d.repo.countUsers()
     if (lockedCount > 0 || !d.tokenStore.hasToken()) {
       throw new AppError(ErrorCode.CONFLICT, 'Setup has already been completed')
@@ -32,8 +32,11 @@ export async function completeSetup(deps: SetupUsecaseDeps, req: SetupReq): Prom
       password: req.password,
     })
 
-    d.tokenStore.clearToken()
-
     return await d.issueSessionFn(user)
   })
+
+  // Clear only after the transaction commits so a rollback keeps the setup token usable.
+  d.tokenStore.clearToken()
+
+  return session
 }

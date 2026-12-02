@@ -15,11 +15,8 @@ Monorepo (Turborepo + Bun): `api/` (Hono + Drizzle), `web/` (React + Vite), shar
 
 ## Migrations
 
-Production is live and has real data. From now on:
-
-- **Incremental migrations only.** The existing baseline migration in `api/drizzle/migrations/` must never be edited, deleted, or regenerated.
-- Every schema change is a new migration generated with `bun run drizzle:generate` and must apply cleanly to a database that already has data.
-- **Never reset the production database.** Changes must stay compatible with existing data; include data backfills in the migration when needed.
+- Generate schema changes via `bun run drizzle:generate` and apply with `bun run drizzle:migrate`.
+- Ask the owner before editing, deleting, or regenerating existing migrations in `api/drizzle/migrations/`.
 
 ## Web: dialogs are `SheetBase`
 

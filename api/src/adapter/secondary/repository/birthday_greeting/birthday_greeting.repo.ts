@@ -50,8 +50,7 @@ export function createBirthdayGreetingRepo(): IBirthdayGreetingRepo {
     find: () => withSpan('BirthdayGreetingRepo.find', () => findBirthdayGreeting(deps)),
     update: (req) =>
       withSpan('BirthdayGreetingRepo.update', () => updateBirthdayGreeting(deps, req)),
-    findLogs: () =>
-      withSpan('BirthdayGreetingRepo.findLogs', () => findBirthdayGreetingLogs(deps)),
+    findLogs: () => withSpan('BirthdayGreetingRepo.findLogs', () => findBirthdayGreetingLogs(deps)),
     recordSend: (recipientLogs) =>
       withSpan('BirthdayGreetingRepo.recordSend', () =>
         recordBirthdayGreetingSend(deps, recipientLogs),

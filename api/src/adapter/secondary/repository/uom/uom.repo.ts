@@ -58,8 +58,7 @@ export function createUomRepo(): IUomRepo {
       withSpan('UomRepo.findConversionList', () => findConversionList(deps, req)),
     updateConversion: (req) =>
       withSpan('UomRepo.updateConversion', () => updateConversion(deps, req)),
-    deleteConversion: (id) =>
-      withSpan('UomRepo.deleteConversion', () => deleteConversion(id)),
+    deleteConversion: (id) => withSpan('UomRepo.deleteConversion', () => deleteConversion(id)),
   }
 }
 

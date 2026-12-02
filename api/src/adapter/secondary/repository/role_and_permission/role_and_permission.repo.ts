@@ -54,14 +54,12 @@ export function createRoleAndPermissionRepo(): IRoleAndPermissionRepo {
   const deps: RoleAndPermissionRepoDeps = { toRoleEntity, toPermissionEntity }
 
   return {
-    createRole: (req) =>
-      withSpan('RoleAndPermissionRepo.createRole', () => createRole(deps, req)),
+    createRole: (req) => withSpan('RoleAndPermissionRepo.createRole', () => createRole(deps, req)),
     findRoleList: (req) =>
       withSpan('RoleAndPermissionRepo.findRoleList', () => findRoleList(deps, req)),
     findRoleById: (id) =>
       withSpan('RoleAndPermissionRepo.findRoleById', () => findRoleById(deps, id)),
-    updateRole: (req) =>
-      withSpan('RoleAndPermissionRepo.updateRole', () => updateRole(deps, req)),
+    updateRole: (req) => withSpan('RoleAndPermissionRepo.updateRole', () => updateRole(deps, req)),
     deleteRole: (id) => withSpan('RoleAndPermissionRepo.deleteRole', () => deleteRole(id)),
     findPermissionList: (req) =>
       withSpan('RoleAndPermissionRepo.findPermissionList', () => findPermissionList(deps, req)),

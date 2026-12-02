@@ -63,6 +63,10 @@ bun run dev
 
 The server starts at `http://localhost:3002` (configurable via `REST_PORT` in `.env`).
 
+### First-Run Setup
+
+When the database has no users, the API generates a one-time setup code in-memory per process and prints it to stdout (bypassing the logger). First-run setup requires a single API replica, or entering the code printed by the replica handling `/api/setup`.
+
 ## Available Scripts
 
 | Script | Description |

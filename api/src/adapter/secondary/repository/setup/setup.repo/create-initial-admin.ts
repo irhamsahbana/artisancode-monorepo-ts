@@ -1,8 +1,7 @@
 import { hashPassword } from '@/common/encryption'
 import { getExecutor } from '@/common/executor'
 import { users } from '@/db/schema'
-import { upsertPermissions } from '@/db/seed/permissions'
-import { upsertRole } from '@/db/seed/roles'
+import { upsertAdminRoleWithExecutor, upsertPermissionsWithExecutor } from '@/db/upsert-admin-role'
 import type { User } from '@/entities/user.entity'
 
 export async function createInitialAdmin(data: {
@@ -12,8 +11,8 @@ export async function createInitialAdmin(data: {
   password: string
 }): Promise<User> {
   const executor = getExecutor()
-  const permissionIds = await upsertPermissions(executor)
-  const role = await upsertRole(permissionIds, executor)
+  const permissionIds = await upsertPermissionsWithExecutor(executor)
+  const { role } = await upsertAdminRoleWithExecutor(permissionIds, executor)
   const hashedPassword = await hashPassword(data.password)
 
   const [row] = await executor
@@ -31,7 +30,6 @@ export async function createInitialAdmin(data: {
     })
     .returning()
 
-   
   const { password: _, ...cleanUser } = row
   return cleanUser as unknown as User
 }

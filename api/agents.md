@@ -59,6 +59,10 @@ TEST_DATABASE_URL= bun run test:integration
 
 Test containers carry the label `jam-coffee-test=1` and `bun run test:integration` removes them afterwards (`scripts/rm-test-containers.sh`).
 
+## First-Run Setup
+
+The one-time setup token is stored in-memory per API process (printed to stdout on startup when 0 non-deleted users exist). First-run setup requires a single API replica, or entering the token printed by the specific replica handling `/api/setup`.
+
 ## Documentation Index
 
 The technical details and guidelines for this project have been moved to the `docs/` directory. Please refer to them for specific instructions.

@@ -30,8 +30,7 @@ export function createBusinessProfileRepo(): IBusinessProfileRepo {
 
   return {
     find: () => withSpan('BusinessProfileRepo.find', () => findBusinessProfile(deps)),
-    update: (req) =>
-      withSpan('BusinessProfileRepo.update', () => updateBusinessProfile(deps, req)),
+    update: (req) => withSpan('BusinessProfileRepo.update', () => updateBusinessProfile(deps, req)),
   }
 }
 

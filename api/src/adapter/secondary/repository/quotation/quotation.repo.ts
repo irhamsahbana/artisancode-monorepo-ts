@@ -44,8 +44,7 @@ export function createQuotationRepo(): IQuotationRepo {
     findList: (req) => withSpan('QuotationRepo.findList', () => findQuotationList(deps, req)),
     updateStatus: (id, status) =>
       withSpan('QuotationRepo.updateStatus', () => updateQuotationStatus(deps, id, status)),
-    assignProject: (req) =>
-      withSpan('QuotationRepo.assignProject', () => assignProject(deps, req)),
+    assignProject: (req) => withSpan('QuotationRepo.assignProject', () => assignProject(deps, req)),
   }
 }
 

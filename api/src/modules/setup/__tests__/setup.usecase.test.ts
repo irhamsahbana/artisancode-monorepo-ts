@@ -1,7 +1,6 @@
 import { AppError, ErrorCode } from '@artisancode/types'
 import { describe, expect, it, mock } from 'bun:test'
 
-
 import type { ISetupRepo } from '@/contracts/setup.contract'
 import type { LoginRes, User } from '@/entities/user.entity'
 import { InMemorySetupTokenStore } from '@/modules/setup/setup.token-store'

@@ -59,11 +59,7 @@ export function SetupFields({ control }: { control: Control<FormValues> }) {
           <FormItem>
             <FormLabel>Username</FormLabel>
             <FormControl>
-              <Input
-                placeholder="admin"
-                autoComplete="username"
-                {...field}
-              />
+              <Input placeholder="admin" autoComplete="username" {...field} />
             </FormControl>
             <FormMessage />
           </FormItem>
