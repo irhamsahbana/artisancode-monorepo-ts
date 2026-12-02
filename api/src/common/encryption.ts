@@ -80,3 +80,6 @@ export const decryptSecret = cipher.decrypt
 export const secretKeyVersion = cipher.versionOf
 
 export const activeSecretKeyVersion = cipher.activeVersion
+
+/** AAD context for system SMTP password. Bound to the row id so it cannot be moved between rows. */
+export const systemMailPasswordContext = (id: string) => `system_mail_settings:${id}:password`

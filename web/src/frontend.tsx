@@ -46,6 +46,7 @@ import { QuotationForm } from "@/pages/public/quotation-form";
 import { QuotationList } from "@/pages/quotations/quotation-list";
 import { RoleForm } from "@/pages/settings/roles/role-form";
 import { RoleList } from "@/pages/settings/roles/role-list";
+import { SystemMailSettingsPage } from "@/pages/settings/system-mail";
 import { UserList } from "@/pages/settings/users/user-list";
 import { WhatsappConnection } from "@/pages/settings/whatsapp";
 import { Setup } from "@/pages/setup";
@@ -117,6 +118,10 @@ const router = createBrowserRouter([
               { path: "settings/roles/:id/edit", element: <RoleForm /> },
               { path: "settings/users", element: <UserList /> },
               { path: "settings/whatsapp", element: <WhatsappConnection /> },
+              {
+                path: "settings/system-mail",
+                element: <SystemMailSettingsPage />,
+              },
             ],
           },
         ],

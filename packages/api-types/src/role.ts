@@ -22,6 +22,7 @@ export const PERMISSION_MODULES = [
   { key: 'birthday_greeting', label: 'Ucapan Ulang Tahun' },
   { key: 'uoms', label: 'Satuan' },
   { key: 'unit_conversions', label: 'Konversi Satuan' },
+  { key: 'system_mail', label: 'Email Sistem' },
 ] as const
 
 // Modules rendered under the "Master Data" section of the permission grid.

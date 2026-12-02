@@ -17,6 +17,7 @@ import {
   ArrowLeftRight,
   MessageSquare,
   MessageCircle,
+  Mail,
   Building2,
   User,
   LogOut,
@@ -157,6 +158,12 @@ const settingsItems: {
     to: "/settings/whatsapp",
     label: "Koneksi WhatsApp",
     icon: MessageCircle,
+  },
+  {
+    to: "/settings/system-mail",
+    label: "Email Sistem",
+    icon: Mail,
+    permission: "system_mail.view",
   },
 ];
 

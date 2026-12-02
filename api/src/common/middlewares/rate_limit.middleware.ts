@@ -10,6 +10,8 @@ export const RateLimitKey = {
   WA_LOGIN_REQUEST: 'wa-login:request',
   WA_LOGIN_STATUS: 'wa-login:status',
   SETUP_REQUEST: 'setup:request',
+  SYSTEM_MAIL_WRITE: 'system-mail:write',
+  SYSTEM_MAIL_TEST: 'system-mail:test',
 } as const
 export type RateLimitKey = (typeof RateLimitKey)[keyof typeof RateLimitKey]
 

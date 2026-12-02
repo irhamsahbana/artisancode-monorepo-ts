@@ -57,6 +57,15 @@ export const env = {
   },
   // First key encrypts; every key decrypts (rotation). See common/encryption.ts.
   ENCRYPTION_KEYS: parseEncryptionKeys(required.ENCRYPTION_KEYS),
+  SMTP: {
+    // Optional fallback when system_mail_settings has not been configured in DB
+    HOST: process.env.SMTP_HOST || '',
+    PORT: parseNumber(process.env.SMTP_PORT, 587),
+    SECURE: parseBoolean(process.env.SMTP_SECURE, false),
+    USER: process.env.SMTP_USER || '',
+    PASS: process.env.SMTP_PASS || '',
+    FROM: process.env.MAIL_FROM || '',
+  },
   OTEL: {
     ENABLED: parseBoolean(process.env.OTEL_ENABLED, false),
     SAMPLING_RATIO: parseFloat(process.env.OTEL_SAMPLING_RATIO || '1'),

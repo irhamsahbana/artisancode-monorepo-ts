@@ -18,3 +18,4 @@ export { birthdayGreetingSettings, birthdayGreetingLogs } from './birthday_greet
 export type { BirthdayGreetingRecipientLogRow } from './birthday_greeting'
 export { webhookLogs } from './webhook'
 export { whatsappLoginRequests } from './whatsapp_login_request'
+export { systemMailSettings } from './system_mail_settings'

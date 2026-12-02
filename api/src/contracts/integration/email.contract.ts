@@ -1,9 +1,11 @@
 export interface SendEmailReq {
-  to: string
+  to: string | string[]
   subject: string
-  html: string
+  text: string
+  html?: string
+  from?: { name?: string; address: string } | string
 }
 
-export interface IEmailService {
+export interface IEmailSender {
   send(req: SendEmailReq): Promise<void>
 }

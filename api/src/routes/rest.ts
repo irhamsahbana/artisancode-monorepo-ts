@@ -16,6 +16,7 @@ import roleRouter, {
   permissionRouter,
 } from '@/adapter/primary/rest/role_and_permission/role_and_permission.index'
 import setupRouter from '@/adapter/primary/rest/setup/setup.index'
+import systemMailRouter from '@/adapter/primary/rest/system_mail/system_mail.index'
 import uomRouter, { unitConversionRouter } from '@/adapter/primary/rest/uom/uom.index'
 import userRouter from '@/adapter/primary/rest/user/user.index'
 import webhookRouter from '@/adapter/primary/rest/webhook/webhook.index'
@@ -32,6 +33,7 @@ router.route('/setup', setupRouter)
 router.route('/users', userRouter)
 router.route('/roles', roleRouter)
 router.route('/permissions', permissionRouter)
+router.route('/system-mail', systemMailRouter)
 router.route('/auth/whatsapp-login', whatsappLoginRouter)
 router.route('/whatsapp', whatsappRouter)
 

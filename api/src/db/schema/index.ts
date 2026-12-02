@@ -32,6 +32,7 @@ export {
   quotations,
   rolePermissions,
   roles,
+  systemMailSettings,
   unitConversions,
   uoms,
   users,

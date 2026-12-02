@@ -1,13 +1,41 @@
 // Re-encrypts every stored secret with the active ENCRYPTION_KEYS entry (the first one).
 // Usage: bun run secrets:rotate [--dry-run] [--batch-size=100]
 // Rotation flow: prepend a new key to ENCRYPTION_KEYS, deploy, run this, then drop old keys.
-import { createSecretCipher } from '../src/common/encryption'
+import { and, asc, eq, gt } from 'drizzle-orm'
+
+import { createSecretCipher, systemMailPasswordContext } from '../src/common/encryption'
 import { rotateSecrets, type SecretColumn } from '../src/common/secret-rotation'
 import { env } from '../src/config/env'
-import { client } from '../src/db/seed/client'
+import { systemMailSettings } from '../src/db/schema'
+import { client, db } from '../src/db/seed/client'
 
 // Every encrypted column belongs here. New secret column = one more entry.
-const columns: SecretColumn[] = []
+const columns: SecretColumn[] = [
+  {
+    name: 'system_mail_settings.encrypted_password',
+    context: systemMailPasswordContext,
+    list: (afterId, limit) =>
+      db
+        .select({ id: systemMailSettings.id, value: systemMailSettings.encryptedPassword })
+        .from(systemMailSettings)
+        .where(afterId ? gt(systemMailSettings.id, afterId) : undefined)
+        .orderBy(asc(systemMailSettings.id))
+        .limit(limit),
+    save: async (id, oldValue, newValue) => {
+      const updated = await db
+        .update(systemMailSettings)
+        .set({ encryptedPassword: newValue })
+        .where(
+          and(
+            eq(systemMailSettings.id, id),
+            eq(systemMailSettings.encryptedPassword, oldValue),
+          ),
+        )
+        .returning({ id: systemMailSettings.id })
+      return updated.length > 0
+    },
+  },
+]
 
 const dryRun = process.argv.includes('--dry-run')
 const batchArg = process.argv.find((a) => a.startsWith('--batch-size='))
@@ -24,11 +52,7 @@ console.log(
 
 let failures = 0
 try {
-  const summaries = await rotateSecrets({ cipher, columns, batchSize, dryRun })
-  if (summaries.length === 0) {
-    console.log('No encrypted columns registered.')
-  }
-  for (const s of summaries) {
+  for (const s of await rotateSecrets({ cipher, columns, batchSize, dryRun })) {
     console.log(
       `${s.column}: scanned ${s.scanned}, ${dryRun ? 'would rotate' : 'rotated'} ${s.rotated}, already current/skipped ${s.skipped}, failed ${s.failed.length}`,
     )
