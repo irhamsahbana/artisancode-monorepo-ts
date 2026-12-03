@@ -1,4 +1,4 @@
-import { boolean, pgTable, text, uuid } from 'drizzle-orm/pg-core'
+import { boolean, integer, pgTable, text, uuid } from 'drizzle-orm/pg-core'
 
 import { statusEnum } from '../enums'
 import { defaultId, softDelete, timestamps } from './helpers'
@@ -15,6 +15,7 @@ export const users = pgTable('users', {
   countryCode: text('country_code').notNull().default('62'),
   status: statusEnum('status').notNull().default('active'),
   isProtected: boolean('is_protected').notNull().default(false),
+  tokenVersion: integer('token_version').notNull().default(0),
   ...timestamps,
   ...softDelete,
 })

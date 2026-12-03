@@ -1,11 +1,14 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   getMe,
   logout,
+  requestEmailChange,
   requestLoginCode,
   saveRefreshToken,
   saveToken,
+  updateAccount,
+  verifyEmailChange,
   verifyLoginCode,
 } from "@/services/auth";
 
@@ -23,6 +26,34 @@ export function useVerifyLoginCode() {
     onSuccess: (data) => {
       saveToken(data.token);
       saveRefreshToken(data.refreshToken);
+    },
+  });
+}
+
+export function useUpdateAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: updateAccount,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["me"] });
+    },
+  });
+}
+
+export function useRequestEmailChange() {
+  return useMutation({
+    mutationFn: requestEmailChange,
+  });
+}
+
+export function useVerifyEmailChange() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: verifyEmailChange,
+    onSuccess: (data) => {
+      saveToken(data.token);
+      saveRefreshToken(data.refreshToken);
+      queryClient.invalidateQueries({ queryKey: ["me"] });
     },
   });
 }

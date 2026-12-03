@@ -1,5 +1,5 @@
 {
-  "id": "90a7aa50-ae9d-47be-b60c-f56a3206e2d5",
+  "id": "9915ca6e-8eea-449f-9530-bfd1371ed4cc",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1103,6 +1103,12 @@
           "primaryKey": false,
           "notNull": true,
           "default": 0
+        },
+        "pending_data": {
+          "name": "pending_data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         },
         "expires_at": {
           "name": "expires_at",
@@ -2284,6 +2290,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": false
+        },
+        "token_version": {
+          "name": "token_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
         },
         "created_at": {
           "name": "created_at",

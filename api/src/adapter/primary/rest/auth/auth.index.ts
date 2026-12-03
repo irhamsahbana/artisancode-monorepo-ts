@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 
+import { authenticate } from '@/common/middlewares/auth.middleware'
 import {
   RateLimitKey,
   authRateLimitComposite,
@@ -37,6 +38,32 @@ router.post(
     by: authRateLimitComposite,
   }),
   handler.verifyLoginCode,
+)
+
+router.post(
+  '/email-change/request-code',
+  authenticate,
+  validate(Schema.requestEmailChangeSchema),
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    keyPrefix: RateLimitKey.AUTH_EMAIL_CHANGE_REQUEST,
+    by: authRateLimitComposite,
+  }),
+  handler.requestEmailChange,
+)
+
+router.post(
+  '/email-change/verify-code',
+  authenticate,
+  validate(Schema.verifyEmailChangeSchema),
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    keyPrefix: RateLimitKey.AUTH_EMAIL_CHANGE_VERIFY,
+    by: authRateLimitComposite,
+  }),
+  handler.verifyEmailChange,
 )
 
 export default router

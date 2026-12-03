@@ -6,6 +6,7 @@ interface JwtPayload {
   id: string
   role_id: string
   name: string
+  token_version?: number
 }
 
 export const generateToken = (payload: JwtPayload): string => {
@@ -20,6 +21,7 @@ export const verifyToken = (token: string): unknown => {
 
 interface RefreshJwtPayload {
   id: string
+  token_version?: number
 }
 
 export const generateRefreshToken = (payload: RefreshJwtPayload): string => {

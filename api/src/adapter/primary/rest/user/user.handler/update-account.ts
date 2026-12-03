@@ -6,55 +6,23 @@ import { getExecutor } from '@/common/executor'
 import { responseSuccess } from '@/common/rest_response'
 import { getUserContext } from '@/common/store/user-context'
 import { users } from '@/db/schema'
-import { createNotifier, type Notifier } from '@/modules/notification'
 
-export function updateAccountHandler(notifier: Notifier = createNotifier()) {
+export function updateAccountHandler() {
   return async (c: Context<AppEnv>) => {
-    const body = c.get('body')
+    const body = c.get('body') as { name: string }
     const user = getUserContext()
     const userId = user?.id || ''
 
-    const [existing] = await getExecutor()
-      .select({
-        email: users.email,
-        name: users.name,
-        phone: users.phone,
-      })
-      .from(users)
-      .where(and(eq(users.id, userId), isNull(users.deletedAt)))
-      .limit(1)
-
-    if (!existing) throw new AppError(ErrorCode.NOT_FOUND, 'User not found')
-
-    const updates: Record<string, unknown> = {
-      updatedAt: sql`now()`,
-    }
-
-    if (body.name !== undefined) updates.name = body.name
-    if (body.email !== undefined) updates.email = body.email
-
     const [updated] = await getExecutor()
       .update(users)
-      .set(updates)
+      .set({
+        name: body.name,
+        updatedAt: sql`now()`,
+      })
       .where(and(eq(users.id, userId), isNull(users.deletedAt)))
       .returning()
 
     if (!updated) throw new AppError(ErrorCode.NOT_FOUND, 'User not found')
-
-    const emailChanged =
-      body.email !== undefined && updated.email.toLowerCase() !== existing.email.toLowerCase()
-    if (emailChanged) {
-      void notifier.notify({
-        type: 'account_credentials_changed',
-        userId: updated.id,
-        userName: updated.name,
-        toEmail: updated.email,
-        previousEmail: existing.email,
-        phone: updated.phone || null,
-        changedFields: ['email'],
-        changedAt: new Date(),
-      })
-    }
 
     return c.json(
       responseSuccess(

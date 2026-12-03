@@ -5,9 +5,12 @@ import { api, camelKeys } from "@/lib/api";
 
 import type {
   LoginRes,
+  RequestEmailChangeReq,
   RequestLoginCodeReq,
   RequestLoginCodeRes,
+  UpdateAccountReq,
   User,
+  VerifyEmailChangeReq,
   VerifyLoginCodeReq,
 } from "@artisancode/api-types";
 import type { RestResponse } from "@artisancode/types";
@@ -69,4 +72,25 @@ export async function logout(): Promise<void> {
 
 export async function getMe(): Promise<User> {
   return api.get<User>("/users/me");
+}
+
+export async function updateAccount(
+  req: UpdateAccountReq,
+): Promise<{ id: string; name: string; email: string }> {
+  return api.patch<{ id: string; name: string; email: string }>(
+    "/users/me",
+    req,
+  );
+}
+
+export async function requestEmailChange(
+  req: RequestEmailChangeReq,
+): Promise<RequestLoginCodeRes> {
+  return api.post<RequestLoginCodeRes>("/auth/email-change/request-code", req);
+}
+
+export async function verifyEmailChange(
+  req: VerifyEmailChangeReq,
+): Promise<LoginRes> {
+  return api.post<LoginRes>("/auth/email-change/verify-code", req);
 }

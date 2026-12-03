@@ -9,6 +9,8 @@ import { responseError } from '@/common/rest_response'
 export const RateLimitKey = {
   AUTH_LOGIN_REQUEST: 'auth:login:request',
   AUTH_LOGIN_VERIFY: 'auth:login:verify',
+  AUTH_EMAIL_CHANGE_REQUEST: 'auth:email-change:request',
+  AUTH_EMAIL_CHANGE_VERIFY: 'auth:email-change:verify',
   WA_LOGIN_REQUEST: 'wa-login:request',
   WA_LOGIN_STATUS: 'wa-login:status',
   SETUP_REQUEST: 'setup:request',
@@ -37,8 +39,8 @@ function clientIp(c: Context): string {
 
 /** Composite key combining client IP and normalized email from validated body. */
 export function authRateLimitComposite(c: Context<AppEnv>): string {
-  const body = c.get('body') as { email?: string } | undefined
-  const email = body?.email?.trim().toLowerCase() || ''
+  const body = c.get('body') as { email?: string; new_email?: string } | undefined
+  const email = (body?.email ?? body?.new_email)?.trim().toLowerCase() || ''
   return email ? `${clientIp(c)}:${email}` : clientIp(c)
 }
 

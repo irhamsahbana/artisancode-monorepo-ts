@@ -21,6 +21,15 @@ export interface VerifyLoginCodeReq {
   code: string
 }
 
+export interface RequestEmailChangeReq {
+  new_email: string
+}
+
+export interface VerifyEmailChangeReq {
+  new_email: string
+  code: string
+}
+
 export interface LoginRes {
   user: User
   token: string
@@ -28,6 +37,5 @@ export interface LoginRes {
 }
 
 export interface UpdateAccountReq {
-  name?: string
-  email?: string
+  name: string
 }

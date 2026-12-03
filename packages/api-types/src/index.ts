@@ -2,10 +2,12 @@ export type { PaginationQuery, PaginationMetadata } from './common'
 export type { ActivityLog, GetActivityLogReq, ActivityLogList } from './activity-log'
 export type {
   LoginRes,
+  RequestEmailChangeReq,
   RequestLoginCodeReq,
   RequestLoginCodeRes,
   UpdateAccountReq,
   User,
+  VerifyEmailChangeReq,
   VerifyLoginCodeReq,
 } from './auth'
 export type {

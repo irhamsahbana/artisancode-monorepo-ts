@@ -18,7 +18,7 @@ export async function refreshUserToken(
 ): Promise<Entity.LoginRes | null> {
   const oldToken = req.refresh_token
 
-  let decoded: { id: string }
+  let decoded: { id: string; token_version?: number }
   try {
     decoded = verifyRefreshToken(oldToken)
   } catch {
@@ -32,15 +32,20 @@ export async function refreshUserToken(
 
   const user = await deps.repo.findById(decoded.id)
   if (!user || user.status !== 'active') return null
+  if (decoded.token_version !== undefined && (user.tokenVersion ?? 0) !== decoded.token_version) {
+    return null
+  }
 
   await deleteCachedRefreshToken(oldToken)
 
+  const tokenVersion = user.tokenVersion ?? 0
   const token = generateToken({
     id: user.id,
     role_id: user.roleId,
     name: user.name,
+    token_version: tokenVersion,
   })
-  const refreshToken = generateRefreshToken({ id: user.id })
+  const refreshToken = generateRefreshToken({ id: user.id, token_version: tokenVersion })
   await setCachedRefreshToken(refreshToken, user.id)
 
   const permissions = await roleAndPermissionUsecase.getPermissionNamesByRoleId(user.roleId)

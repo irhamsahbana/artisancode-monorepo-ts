@@ -2,11 +2,13 @@ import { AppError, ErrorCode } from '@artisancode/types'
 import { describe, expect, it, mock } from 'bun:test'
 
 import type { EmailOtpRecord, IAuthTokenRepo } from '@/contracts/auth.contract'
+import type { ITransactor } from '@/contracts/integration'
 import type { IEmailSender } from '@/contracts/integration/email.contract'
 import type { ISystemMailUsecase } from '@/contracts/system_mail.contract'
 import type { IUserRepo } from '@/contracts/user.contract'
 import type { LoginRes, User } from '@/entities/user.entity'
 import { createAuthUsecase } from '@/modules/auth/auth.usecase'
+import type { Notifier } from '@/modules/notification'
 
 function makeUser(overrides: Partial<User> = {}): User {
   return {
@@ -41,6 +43,7 @@ function makeHarness(opts: { user?: User | null; mailConfigured?: boolean } = {}
         purpose: data.purpose,
         codeHash: data.codeHash,
         attempts: 0,
+        pendingData: data.pendingData ?? null,
         expiresAt: data.expiresAt,
         consumedAt: null,
         createdAt: new Date(),
@@ -89,12 +92,30 @@ function makeHarness(opts: { user?: User | null; mailConfigured?: boolean } = {}
     }),
   }
 
+  const extraUsers: User[] = []
   const user = opts.user === undefined ? makeUser() : opts.user
+  const allUsers = () => [user, ...extraUsers].filter((u): u is User => Boolean(u))
   const userRepo = {
-    findByEmailForLogin: mock(async (email: string) =>
-      user && user.email.toLowerCase() === email.toLowerCase() ? user : null,
+    findById: mock(async (id: string) => allUsers().find((u) => u.id === id) ?? null),
+    findByEmailForLogin: mock(
+      async (email: string) =>
+        allUsers().find((u) => u.email.toLowerCase() === email.toLowerCase()) ?? null,
     ),
+    updateEmailAndBumpTokenVersion: mock(async (id: string, email: string) => {
+      const target = allUsers().find((u) => u.id === id)
+      if (!target) return null
+      target.email = email
+      target.tokenVersion = (target.tokenVersion ?? 0) + 1
+      return { ...target }
+    }),
   } as unknown as IUserRepo
+
+  const transactor: ITransactor = {
+    withinTransaction: async <T>(fn: () => Promise<T>) => fn(),
+  }
+  const notifier = {
+    notify: mock(async () => {}),
+  } as unknown as Notifier
 
   const sentEmails: { to: string; subject: string; text: string; html: string }[] = []
   const emailSender: IEmailSender = {
@@ -123,10 +144,12 @@ function makeHarness(opts: { user?: User | null; mailConfigured?: boolean } = {}
     systemMailUsecase,
     emailSender,
     issueSessionFn,
+    transactor,
+    notifier,
     cooldowns,
   })
 
-  return { usecase, otps, sentEmails, cooldowns, issueSessionFn, tokenRepo }
+  return { usecase, otps, sentEmails, cooldowns, issueSessionFn, tokenRepo, extraUsers, notifier }
 }
 
 function extractCode(text: string): string {
@@ -232,5 +255,51 @@ describe('AuthUsecase (Passwordless Email OTP)', () => {
     await expect(
       h.usecase.verifyLoginCode({ email: 'andi@wika.test', code }),
     ).rejects.toMatchObject({ code: ErrorCode.VALIDATION_ERROR })
+  })
+})
+
+describe('AuthUsecase (Email Change OTP)', () => {
+  it('rejects email change when new email is already taken', async () => {
+    const h = makeHarness()
+    h.extraUsers.push(makeUser({ id: 'user-2', email: 'taken@wika.test' }))
+
+    await expect(
+      h.usecase.requestEmailChange('user-1', { newEmail: 'taken@wika.test' }),
+    ).rejects.toMatchObject({ code: ErrorCode.CONFLICT })
+    expect(h.sentEmails).toHaveLength(0)
+  })
+
+  it('rejects wrong verification code and burns attempt', async () => {
+    const h = makeHarness()
+    await h.usecase.requestEmailChange('user-1', { newEmail: 'new@wika.test' })
+    await new Promise((r) => setTimeout(r, 10))
+
+    expect(h.sentEmails).toHaveLength(1)
+    expect(h.sentEmails[0].to).toBe('new@wika.test')
+    expect(h.sentEmails[0].subject).toBe('Konfirmasi email baru CRM WIKA')
+    const realCode = extractCode(h.sentEmails[0].text)
+    const wrongCode = realCode === '000000' ? '111111' : '000000'
+
+    await expect(
+      h.usecase.verifyEmailChange('user-1', { newEmail: 'new@wika.test', code: wrongCode }),
+    ).rejects.toMatchObject({ code: ErrorCode.VALIDATION_ERROR })
+    expect(h.otps[0].attempts).toBe(1)
+  })
+
+  it('updates email, bumps tokenVersion to invalidate old sessions, and issues new session', async () => {
+    const h = makeHarness()
+    await h.usecase.requestEmailChange('user-1', { newEmail: 'new@wika.test' })
+    await new Promise((r) => setTimeout(r, 10))
+    const code = extractCode(h.sentEmails[0].text)
+
+    const session = await h.usecase.verifyEmailChange('user-1', {
+      newEmail: 'new@wika.test',
+      code,
+    })
+
+    expect(session.email).toBe('new@wika.test')
+    expect(session.tokenVersion).toBe(1)
+    expect(h.otps[0].consumedAt).not.toBeNull()
+    expect(h.notifier.notify).toHaveBeenCalledTimes(1)
   })
 })

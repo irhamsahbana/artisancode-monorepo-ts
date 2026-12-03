@@ -17,5 +17,6 @@ export interface IUserRepo {
   findByPhone(phone: string): Promise<Entity.User | null>
   findByEmailForLogin(email: string): Promise<Entity.User | null>
   update(req: Entity.UpdateUserReq): Promise<Entity.User>
+  updateEmailAndBumpTokenVersion(id: string, email: string): Promise<Entity.User | null>
   delete(id: string): Promise<void>
 }

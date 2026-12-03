@@ -32,6 +32,7 @@ export async function findActiveOtp(
     purpose: row.purpose,
     codeHash: row.codeHash,
     attempts: row.attempts,
+    pendingData: row.pendingData,
     expiresAt: row.expiresAt,
     consumedAt: row.consumedAt,
     createdAt: row.createdAt,

@@ -7,12 +7,14 @@ import { createRoleAndPermissionUsecase } from '@/modules/role_and_permission/ro
 const roleAndPermissionUsecase = createRoleAndPermissionUsecase(createRoleAndPermissionRepo())
 
 export async function issueSession(user: Entity.User): Promise<Entity.LoginRes> {
+  const tokenVersion = user.tokenVersion ?? 0
   const token = generateToken({
     id: user.id,
     role_id: user.roleId,
     name: user.name,
+    token_version: tokenVersion,
   })
-  const refreshToken = generateRefreshToken({ id: user.id })
+  const refreshToken = generateRefreshToken({ id: user.id, token_version: tokenVersion })
   await setCachedRefreshToken(refreshToken, user.id)
 
   const permissions = await roleAndPermissionUsecase.getPermissionNamesByRoleId(user.roleId)

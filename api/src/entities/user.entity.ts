@@ -45,6 +45,7 @@ export interface User extends BaseEntity {
   countryCode: string
   status: UserStatus
   isProtected: boolean
+  tokenVersion?: number
 }
 
 export interface UserList {

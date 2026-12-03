@@ -12,6 +12,7 @@ import { findUserById } from './user.repo/find-by-id'
 import { findUserByPhone } from './user.repo/find-by-phone'
 import { findUserList } from './user.repo/find-list'
 import { updateUser } from './user.repo/update'
+import { updateEmailAndBumpTokenVersion } from './user.repo/update-email-and-bump-token-version'
 
 export interface UserRepoDeps {
   toEntity: (data: typeof users.$inferSelect) => Entity.User
@@ -35,6 +36,10 @@ export function createUserRepo(): IUserRepo {
     findByEmailForLogin: (email) =>
       withSpan('UserRepo.findByEmailForLogin', () => findUserByEmailForLogin(email)),
     update: (req) => withSpan('UserRepo.update', () => updateUser(deps, req)),
+    updateEmailAndBumpTokenVersion: (id, email) =>
+      withSpan('UserRepo.updateEmailAndBumpTokenVersion', () =>
+        updateEmailAndBumpTokenVersion(deps, id, email),
+      ),
     delete: (id) => withSpan('UserRepo.delete', () => deleteUser(id)),
   }
 }
