@@ -74,7 +74,7 @@ export function ResponsiveDialogContent({
       <SheetContent
         side="bottom"
         className={cn(
-          "flex max-h-[92dvh] flex-col gap-0 overflow-hidden rounded-t-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]",
+          "flex max-h-[92dvh] flex-col gap-0 overflow-hidden rounded-t-2xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
           mobileClassName,
         )}
         onOpenAutoFocus={(e) => e.preventDefault()}
