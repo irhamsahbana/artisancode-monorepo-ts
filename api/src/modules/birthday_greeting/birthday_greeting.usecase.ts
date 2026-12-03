@@ -11,7 +11,7 @@ import { findBirthdayGreetingLogs } from './birthday_greeting.usecase/find-logs'
 import { updateBirthdayGreeting } from './birthday_greeting.usecase/update'
 
 const DEFAULT_MESSAGE =
-  'Selamat Ulang Tahun {{sapaan}} {{nama}}! 🎉\n\nSemoga selalu diberikan kesehatan, kebahagiaan, dan kesuksesan. Terima kasih atas kepercayaan Anda bersama CRM Wika.'
+  'Selamat Ulang Tahun {{sapaan}} {{nama}}! 🎉\n\nSemoga selalu diberikan kesehatan, kebahagiaan, dan kesuksesan. Terima kasih atas kepercayaan Anda bersama CRM Wika Beton.'
 
 // Virtual defaults so the settings page always has something to render and
 // save against, even before the first PATCH ever creates the row.

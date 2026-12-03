@@ -132,11 +132,13 @@ export async function sendCode(
   })
 
   const isEmailChange = purpose === 'email_change'
-  const subject = isEmailChange ? 'Konfirmasi email baru CRM WIKA' : 'Kode masuk CRM WIKA'
+  const subject = isEmailChange
+    ? 'Konfirmasi email baru CRM Wika Beton'
+    : 'Kode masuk CRM Wika Beton'
   const heading = subject
   const intro = isEmailChange
-    ? 'Gunakan kode verifikasi 6 digit berikut untuk mengonfirmasi perubahan email akun CRM WIKA Anda:'
-    : 'Gunakan kode verifikasi 6 digit berikut untuk masuk ke CRM WIKA:'
+    ? 'Gunakan kode verifikasi 6 digit berikut untuk mengonfirmasi perubahan email akun CRM Wika Beton Anda:'
+    : 'Gunakan kode verifikasi 6 digit berikut untuk masuk ke CRM Wika Beton:'
   const text = `${subject} Anda adalah: ${code}\n\nKode ini berlaku selama 10 menit. Jika Anda tidak meminta kode ini, abaikan email ini.`
   const html = renderMailLayout({
     heading,

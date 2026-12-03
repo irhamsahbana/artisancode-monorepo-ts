@@ -138,7 +138,7 @@ export function Login() {
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-muted/40 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">CRM WIKA</CardTitle>
+          <CardTitle className="text-2xl">CRM Wika Beton</CardTitle>
           <CardDescription>
             {step === "email"
               ? "Masukkan email Anda untuk menerima kode masuk"

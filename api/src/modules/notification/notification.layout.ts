@@ -28,14 +28,14 @@ export function renderMailLayout(opts: {
   bodyHtml: string
   footerText?: string
 }): string {
-  const footer = opts.footerText ?? 'Email ini dikirim secara otomatis oleh sistem CRM Wika.'
+  const footer = opts.footerText ?? 'Email ini dikirim secara otomatis oleh sistem CRM Wika Beton.'
 
   return `<!doctype html>
 <html lang="id">
   <body style="margin:0;padding:24px;background:#f0f7fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
     <div style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #dbeafe;border-radius:8px;overflow:hidden;">
       <div style="background:#0077B6;padding:16px 24px;color:#ffffff;">
-        <div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.9;">CRM Wika</div>
+        <div style="font-size:12px;letter-spacing:0.06em;text-transform:uppercase;opacity:0.9;">CRM Wika Beton</div>
         <h1 style="margin:4px 0 0;font-size:18px;font-weight:700;">${escapeHtml(opts.heading)}</h1>
       </div>
       <div style="padding:24px;font-size:14px;line-height:1.6;">

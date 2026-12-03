@@ -18,8 +18,8 @@ export async function generateTemplate(deps: CustomerUsecaseDeps): Promise<Buffe
   const activeAreas = areas.items.filter((a) => a.status === 'active')
 
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'CRM Wika'
-  workbook.lastModifiedBy = 'CRM Wika'
+  workbook.creator = 'CRM Wika Beton'
+  workbook.lastModifiedBy = 'CRM Wika Beton'
   workbook.created = new Date()
 
   const headerFill: ExcelJS.Fill = {

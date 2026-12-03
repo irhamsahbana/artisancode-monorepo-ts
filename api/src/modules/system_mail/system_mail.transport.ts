@@ -96,9 +96,9 @@ export async function verifyAndTestSmtp(
     await transport.sendMail({
       from,
       to: testMail.to,
-      subject: 'CRM Wika — Uji Koneksi Email Sistem',
-      text: 'Email uji ini dikirim dari pengaturan Email Sistem CRM Wika untuk memverifikasi konfigurasi SMTP.',
-      html: '<p>Email uji ini dikirim dari pengaturan <strong>Email Sistem CRM Wika</strong> untuk memverifikasi konfigurasi SMTP.</p>',
+      subject: 'CRM Wika Beton — Uji Koneksi Email Sistem',
+      text: 'Email uji ini dikirim dari pengaturan Email Sistem CRM Wika Beton untuk memverifikasi konfigurasi SMTP.',
+      html: '<p>Email uji ini dikirim dari pengaturan <strong>Email Sistem CRM Wika Beton</strong> untuk memverifikasi konfigurasi SMTP.</p>',
     })
   } catch (err) {
     if (err instanceof AppError) throw err

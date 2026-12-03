@@ -165,7 +165,7 @@ export function Setup() {
           <CardTitle className="text-2xl">Pengaturan Awal</CardTitle>
           <CardDescription>
             {step === 1
-              ? "Buat akun administrator pertama untuk CRM Wika"
+              ? "Buat akun administrator pertama untuk CRM Wika Beton"
               : "Konfigurasi Email Sistem (SMTP) sebelum menggunakan aplikasi"}
           </CardDescription>
           <div className="flex justify-center gap-2 pt-2">

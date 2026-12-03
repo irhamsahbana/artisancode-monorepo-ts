@@ -99,7 +99,7 @@ describe('UserUsecase invitations', () => {
     expect(h.getCreatedReq()?.invited_at).toBeInstanceOf(Date)
     expect(h.sentEmails).toHaveLength(1)
     expect(h.sentEmails[0].to).toBe('budi@wika.test')
-    expect(h.sentEmails[0].subject).toBe('Anda diundang ke CRM WIKA')
+    expect(h.sentEmails[0].subject).toBe('Anda diundang ke CRM Wika Beton')
     expect(h.sentEmails[0].text).toContain('Admin Wika')
     expect(h.sentEmails[0].text).toContain('/login?email=budi%40wika.test')
   })

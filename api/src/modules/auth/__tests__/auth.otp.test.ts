@@ -207,7 +207,7 @@ describe('AuthUsecase (Passwordless Email OTP)', () => {
     await new Promise((r) => setTimeout(r, 10))
 
     expect(h.sentEmails).toHaveLength(1)
-    expect(h.sentEmails[0].subject).toBe('Kode masuk CRM WIKA')
+    expect(h.sentEmails[0].subject).toBe('Kode masuk CRM Wika Beton')
     const firstCode = extractCode(h.sentEmails[0].text)
     expect(h.otps[0].codeHash).not.toBe(firstCode)
     expect(h.otps[0].codeHash).toMatch(/^[a-f0-9]{64}$/)
@@ -293,7 +293,7 @@ describe('AuthUsecase (Email Change OTP)', () => {
 
     expect(h.sentEmails).toHaveLength(1)
     expect(h.sentEmails[0].to).toBe('new@wika.test')
-    expect(h.sentEmails[0].subject).toBe('Konfirmasi email baru CRM WIKA')
+    expect(h.sentEmails[0].subject).toBe('Konfirmasi email baru CRM Wika Beton')
     const realCode = extractCode(h.sentEmails[0].text)
     const wrongCode = realCode === '000000' ? '111111' : '000000'
 

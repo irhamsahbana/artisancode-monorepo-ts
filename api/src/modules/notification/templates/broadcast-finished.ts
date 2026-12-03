@@ -46,7 +46,7 @@ export function renderBroadcastFinished(
   `
 
   const whatsappText =
-    `*[CRM Wika] Broadcast Selesai*\n` +
+    `*[CRM Wika Beton] Broadcast Selesai*\n` +
     `Template: ${event.templateName}\n` +
     `Terkirim: ${event.sentCount}/${event.totalCount}\n` +
     `Gagal: ${event.failedCount}\n` +

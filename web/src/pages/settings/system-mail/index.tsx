@@ -92,7 +92,7 @@ export function SystemMailSettingsPage() {
       username: "",
       password: "",
       fromAddress: "",
-      fromName: "CRM Wika",
+      fromName: "CRM Wika Beton",
       testTo: "",
     },
   });
@@ -322,7 +322,7 @@ export function SystemMailSettingsPage() {
                       <FormLabel>Nama Pengirim</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="CRM Wika"
+                          placeholder="CRM Wika Beton"
                           disabled={!canUpdate}
                           {...field}
                         />

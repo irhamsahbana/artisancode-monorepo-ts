@@ -226,7 +226,7 @@ export function ProjectImportDialog({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg border bg-muted/30 gap-4">
             <div className="space-y-1">
               <h4 className="text-sm font-semibold">
-                Gunakan Template Excel CRM Wika
+                Gunakan Template Excel CRM Wika Beton
               </h4>
               <p className="text-xs text-muted-foreground">
                 Template ini sudah memuat Sheet Data Proyek, Kebutuhan Produk,
@@ -609,7 +609,7 @@ export function ProjectImportDialog({
           <div className="space-y-1">
             <h3 className="text-lg font-bold">Impor Proyek Berhasil</h3>
             <p className="text-xs text-muted-foreground">
-              Data proyek telah berhasil diproses ke basis data CRM Wika.
+              Data proyek telah berhasil diproses ke basis data CRM Wika Beton.
             </p>
           </div>
 

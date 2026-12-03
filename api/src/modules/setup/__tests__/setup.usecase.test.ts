@@ -43,7 +43,7 @@ const validSmtp = {
   smtpUsername: 'mailer@wika.test',
   smtpPassword: 'app-password-1234',
   smtpFromEmail: '',
-  smtpFromName: 'CRM Wika',
+  smtpFromName: 'CRM Wika Beton',
 }
 
 function makeDeps(

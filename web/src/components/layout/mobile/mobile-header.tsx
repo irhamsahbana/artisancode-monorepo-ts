@@ -17,7 +17,7 @@ export function MobileHeader() {
 
   return (
     <header className="flex h-14 items-center justify-between border-b bg-background px-4">
-      <span className="text-base font-semibold">CRM Wika</span>
+      <span className="text-base font-semibold">CRM Wika Beton</span>
       <div className="flex items-center gap-1">
         <ThemeToggle />
         <NotificationBell />

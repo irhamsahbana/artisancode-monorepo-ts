@@ -15,13 +15,13 @@ export function renderAccountCredentialsChanged(
 ): RenderedNotice {
   const changedLabels = event.changedFields.map(() => 'email')
   const what = changedLabels.join(' dan ')
-  const subject = `Perubahan Kredensial Akun CRM Wika`
+  const subject = `Perubahan Kredensial Akun CRM Wika Beton`
   const when = formatDateId(event.changedAt)
   const url = `${webUrl}/settings/account`
 
   const text =
     `Halo ${event.userName},\n\n` +
-    `Informasi ${what} pada akun CRM Wika Anda telah diperbarui pada ${when}.\n` +
+    `Informasi ${what} pada akun CRM Wika Beton Anda telah diperbarui pada ${when}.\n` +
     `Email saat ini: ${event.toEmail}\n` +
     (event.previousEmail ? `Email sebelumnya: ${event.previousEmail}\n` : '') +
     `\nJika Anda tidak melakukan perubahan ini, segera hubungi administrator.\n` +
@@ -29,7 +29,7 @@ export function renderAccountCredentialsChanged(
 
   const bodyHtml = `
     <p style="margin:0 0 12px;">Halo <strong>${escapeHtml(event.userName)}</strong>,</p>
-    <p style="margin:0 0 12px;">Informasi <strong>${escapeHtml(what)}</strong> pada akun CRM Wika Anda telah diperbarui pada ${escapeHtml(when)}.</p>
+    <p style="margin:0 0 12px;">Informasi <strong>${escapeHtml(what)}</strong> pada akun CRM Wika Beton Anda telah diperbarui pada ${escapeHtml(when)}.</p>
     <table style="width:100%;border-collapse:collapse;font-size:14px;">
       <tr><td style="padding:4px 0;color:#475569;width:150px;">Email Saat Ini</td><td style="padding:4px 0;font-weight:600;">${escapeHtml(event.toEmail)}</td></tr>
       ${event.previousEmail ? `<tr><td style="padding:4px 0;color:#475569;">Email Sebelumnya</td><td style="padding:4px 0;">${escapeHtml(event.previousEmail)}</td></tr>` : ''}
@@ -39,7 +39,7 @@ export function renderAccountCredentialsChanged(
   `
 
   const whatsappText =
-    `*[CRM Wika] Perubahan Kredensial Akun*\n` +
+    `*[CRM Wika Beton] Perubahan Kredensial Akun*\n` +
     `Halo ${event.userName}, ${what} akun Anda diperbarui pada ${when}.\n` +
     `Jika bukan Anda yang melakukan perubahan ini, segera hubungi administrator.`
 

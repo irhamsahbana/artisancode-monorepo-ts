@@ -33,10 +33,10 @@ export async function sendInviteEmail(
   const expiresLabel = formatDateId(expiresAt)
   const inviter = invitedByName?.trim()
   const intro = inviter
-    ? `${inviter} mengundang Anda untuk bergabung ke CRM WIKA.`
-    : 'Anda telah diundang untuk bergabung ke CRM WIKA.'
+    ? `${inviter} mengundang Anda untuk bergabung ke CRM Wika Beton.`
+    : 'Anda telah diundang untuk bergabung ke CRM Wika Beton.'
 
-  const subject = 'Anda diundang ke CRM WIKA'
+  const subject = 'Anda diundang ke CRM Wika Beton'
   const text =
     `${intro}\n\n` +
     `Buka tautan berikut untuk masuk menggunakan email Anda (${user.email}) dan kode verifikasi OTP:\n` +
@@ -44,12 +44,12 @@ export async function sendInviteEmail(
     `Undangan ini berlaku selama ${INVITE_EXPIRY_DAYS} hari (hingga ${expiresLabel}).`
 
   const html = renderMailLayout({
-    heading: 'Undangan Bergabung ke CRM WIKA',
+    heading: 'Undangan Bergabung ke CRM Wika Beton',
     bodyHtml:
       `<p>Halo ${escapeHtml(user.name)},</p>` +
       `<p>${escapeHtml(intro)}</p>` +
       `<p>Klik tombol di bawah untuk masuk menggunakan email Anda (<strong>${escapeHtml(user.email)}</strong>) dan kode verifikasi OTP yang akan dikirim ke email Anda:</p>` +
-      renderWebLinkHtml(inviteUrl, 'Masuk ke CRM WIKA') +
+      renderWebLinkHtml(inviteUrl, 'Masuk ke CRM Wika Beton') +
       `<p style="margin:16px 0 0;color:#475569;font-size:13px;">Undangan ini berlaku selama ${INVITE_EXPIRY_DAYS} hari (hingga <strong>${escapeHtml(expiresLabel)}</strong>).</p>` +
       `<p style="margin:8px 0 0;color:#64748b;font-size:12px;word-break:break-all;">Tautan: ${escapeHtml(inviteUrl)}</p>`,
   })

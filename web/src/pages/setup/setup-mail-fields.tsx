@@ -166,7 +166,7 @@ export function SetupMailFields({
             <FormLabel>Nama Pengirim (Opsional)</FormLabel>
             <FormControl>
               <Input
-                placeholder="CRM Wika"
+                placeholder="CRM Wika Beton"
                 value={field.value ?? ""}
                 onChange={field.onChange}
               />

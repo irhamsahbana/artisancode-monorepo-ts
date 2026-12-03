@@ -200,7 +200,7 @@ export function DesktopSidebar() {
   return (
     <Sidebar>
       <SidebarHeader className="border-b px-4 py-3">
-        <span className="text-lg font-semibold tracking-tight">CRM Wika</span>
+        <span className="text-lg font-semibold tracking-tight">CRM Wika Beton</span>
       </SidebarHeader>
 
       <SidebarContent>

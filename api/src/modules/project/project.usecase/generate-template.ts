@@ -12,8 +12,8 @@ export async function generateTemplate(deps: ProjectUsecaseDeps): Promise<Buffer
   const activeProducts = productsResult.items.filter((p) => p.isActive)
 
   const workbook = new ExcelJS.Workbook()
-  workbook.creator = 'CRM Wika'
-  workbook.lastModifiedBy = 'CRM Wika'
+  workbook.creator = 'CRM Wika Beton'
+  workbook.lastModifiedBy = 'CRM Wika Beton'
   workbook.created = new Date()
 
   const headerFill: ExcelJS.Fill = {

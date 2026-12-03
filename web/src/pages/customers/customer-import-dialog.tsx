@@ -219,7 +219,7 @@ export function CustomerImportDialog({
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 rounded-lg border bg-muted/30 gap-4">
             <div className="space-y-1">
               <h4 className="text-sm font-semibold">
-                Gunakan Template Excel CRM Wika
+                Gunakan Template Excel CRM Wika Beton
               </h4>
               <p className="text-xs text-muted-foreground">
                 Template ini sudah disiapkan dengan format Sheet Data Customer,

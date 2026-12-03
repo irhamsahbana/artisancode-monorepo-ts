@@ -45,7 +45,7 @@ describe('SystemMailUsecase', () => {
         secure: true,
         username: 'mailer@example.com',
         password: 'super-secret-password',
-        fromName: 'CRM Wika',
+        fromName: 'CRM Wika Beton',
       },
       'admin@example.com',
       'user-1',
@@ -58,7 +58,7 @@ describe('SystemMailUsecase', () => {
       secure: true,
       username: 'mailer@example.com',
       fromAddress: 'mailer@example.com',
-      fromName: 'CRM Wika',
+      fromName: 'CRM Wika Beton',
       hasPassword: true,
     })
     expect('password' in res).toBe(false)

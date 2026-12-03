@@ -37,7 +37,7 @@ export function renderQuotationRequested(
   `
 
   const whatsappText =
-    `*[CRM Wika] Permintaan Penawaran Baru*\n` +
+    `*[CRM Wika Beton] Permintaan Penawaran Baru*\n` +
     `Pelanggan: ${event.customerName}\n` +
     `Kontak: ${event.contactName} (${event.phone})\n` +
     `Jumlah item: ${event.itemCount}\n` +
