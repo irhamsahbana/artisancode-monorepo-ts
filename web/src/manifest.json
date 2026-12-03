@@ -2,6 +2,7 @@
   "name": "CRM Wika Beton",
   "short_name": "Wika Beton",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0077B6",
@@ -9,6 +10,12 @@
     {
       "src": "/favicon.png",
       "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
       "type": "image/png",
       "purpose": "any"
     }

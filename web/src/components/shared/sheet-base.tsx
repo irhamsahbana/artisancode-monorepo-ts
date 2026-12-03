@@ -220,7 +220,7 @@ export function SheetBase({
             side={side}
             showCloseButton={showCloseButton}
             className={cn(
-              "flex max-h-[92dvh] flex-col gap-0 overflow-hidden rounded-t-2xl p-4",
+              "flex max-h-[92dvh] flex-col gap-0 overflow-hidden rounded-t-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]",
               sheetClassName,
             )}
             onOpenAutoFocus={(e) => {

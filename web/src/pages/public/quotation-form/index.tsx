@@ -75,7 +75,7 @@ export function QuotationForm() {
   const projects = projectsData?.items ?? [];
 
   return (
-    <div className="min-h-screen bg-muted/30 py-12">
+    <div className="min-h-screen bg-muted/30 py-12 pt-[max(3rem,env(safe-area-inset-top))] pb-[max(3rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-2xl px-4">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-semibold">Permintaan Penawaran</h1>
