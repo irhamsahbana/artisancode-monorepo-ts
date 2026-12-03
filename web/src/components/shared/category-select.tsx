@@ -8,6 +8,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCategory, useCategoryOptions } from "@/hooks/use-categories";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { cn } from "@/lib/utils";
@@ -86,9 +87,13 @@ export function CategorySelect({
         />
         <div className="mt-2 max-h-60 overflow-y-auto" onScroll={handleScroll}>
           {isLoading ? (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">
-              Memuat...
-            </p>
+            <div className="space-y-1 p-1">
+              {["w-3/4", "w-1/2", "w-2/3"].map((w, i) => (
+                <div key={i} className="px-2 py-1.5">
+                  <Skeleton className={`h-4 ${w}`} />
+                </div>
+              ))}
+            </div>
           ) : items.length === 0 ? (
             <p className="px-2 py-1.5 text-sm text-muted-foreground">
               Tidak ditemukan.
@@ -113,9 +118,9 @@ export function CategorySelect({
             ))
           )}
           {isFetchingNextPage && (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">
-              Memuat...
-            </p>
+            <div className="px-2 py-1.5">
+              <Skeleton className="h-4 w-2/3" />
+            </div>
           )}
         </div>
       </PopoverContent>
