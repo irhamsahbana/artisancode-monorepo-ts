@@ -10,6 +10,7 @@ CREATE TYPE "public"."quotation_status" AS ENUM('new', 'in_review', 'responded')
 CREATE TYPE "public"."risk_level" AS ENUM('low', 'medium', 'high');--> statement-breakpoint
 CREATE TYPE "public"."status" AS ENUM('active', 'inactive');--> statement-breakpoint
 CREATE TYPE "public"."uom_category" AS ENUM('length', 'area', 'volume', 'mass', 'time', 'quantity', 'other');--> statement-breakpoint
+CREATE TYPE "public"."user_status" AS ENUM('active', 'inactive', 'invited');--> statement-breakpoint
 CREATE TABLE "birthday_greeting_logs" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"sent_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -285,7 +286,8 @@ CREATE TABLE "users" (
 	"email" text NOT NULL,
 	"phone" text DEFAULT '' NOT NULL,
 	"country_code" text DEFAULT '62' NOT NULL,
-	"status" "status" DEFAULT 'active' NOT NULL,
+	"status" "user_status" DEFAULT 'active' NOT NULL,
+	"invited_at" timestamp with time zone,
 	"is_protected" boolean DEFAULT false NOT NULL,
 	"token_version" integer DEFAULT 0 NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,

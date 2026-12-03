@@ -12,6 +12,7 @@ export {
   riskLevelEnum,
   statusEnum,
   uomCategoryEnum,
+  userStatusEnum,
 } from './enums'
 
 // Tables

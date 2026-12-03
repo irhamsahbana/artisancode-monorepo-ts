@@ -1,4 +1,5 @@
 import type { RequestLoginCodeReq, RequestLoginCodeRes } from '@/contracts/auth.contract'
+import { isInviteExpired } from '@/modules/user/user.constants'
 
 import {
   assertMailConfigured,
@@ -20,7 +21,10 @@ export async function requestLoginCode(
   await checkCooldown(deps, email, 'login')
 
   const user = await deps.userRepo.findByEmailForLogin(email)
-  if (!user || user.status !== 'active' || isDeleted(user)) {
+  if (!user || (user.status !== 'active' && user.status !== 'invited') || isDeleted(user)) {
+    return answer
+  }
+  if (user.status === 'invited' && isInviteExpired(user.invitedAt)) {
     return answer
   }
 

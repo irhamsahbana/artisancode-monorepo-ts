@@ -7,7 +7,7 @@ export const userSchema = z.object({
   phone: z.string().min(1, "Nomor telepon wajib diisi"),
   countryCode: z.string().min(1, "Kode negara wajib dipilih"),
   roleId: z.string().min(1, "Role wajib dipilih"),
-  status: z.enum(["active", "inactive"]),
+  status: z.enum(["active", "inactive", "invited"]),
 });
 
 export type UserFormValues = z.infer<typeof userSchema>;

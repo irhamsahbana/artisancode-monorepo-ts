@@ -63,7 +63,7 @@ export function useUserForm(
           phone: localPhoneDigits(values.phone),
           country_code: values.countryCode,
           role_id: values.roleId,
-          status: values.status,
+          ...(values.status !== "invited" ? { status: values.status } : {}),
         },
         {
           onSuccess: () => {
@@ -85,12 +85,15 @@ export function useUserForm(
         role_id: values.roleId,
       },
       {
-        onSuccess: () => {
-          toast.success(
-            "Pengguna ditambahkan. Pengguna dapat masuk menggunakan kode OTP email.",
-          );
+        onSuccess: (res) => {
+          if (res.inviteSent === false) {
+            toast.warning("Undangan gagal dikirim, kirim ulang");
+          } else {
+            toast.success("Pengguna diundang. Email undangan telah dikirim.");
+          }
           onSuccess();
         },
+        onError: (err) => toast.error(err.message),
       },
     );
   }

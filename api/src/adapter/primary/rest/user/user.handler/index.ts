@@ -11,6 +11,7 @@ import { findUserListHandler } from './find-list'
 import { logoutHandler } from './logout'
 import { getMeHandler } from './me'
 import { refreshTokenHandler } from './refresh-token'
+import { resendInviteHandler } from './resend-invite'
 import { updateUserHandler } from './update'
 import { updateAccountHandler } from './update-account'
 
@@ -25,6 +26,7 @@ export function createUserHandlerDeps(usecase: IUserUsecase) {
     updateAccount: updateAccountHandler(),
     update: updateUserHandler(usecase),
     delete: deleteUserHandler(usecase),
+    resendInvite: resendInviteHandler(usecase),
   }
 
   return {
@@ -39,6 +41,8 @@ export function createUserHandlerDeps(usecase: IUserUsecase) {
       withSpan('UserHandler.updateAccount', () => handlers.updateAccount(c)),
     update: (c: Context<AppEnv>) => withSpan('UserHandler.update', () => handlers.update(c)),
     delete: (c: Context<AppEnv>) => withSpan('UserHandler.delete', () => handlers.delete(c)),
+    resendInvite: (c: Context<AppEnv>) =>
+      withSpan('UserHandler.resendInvite', () => handlers.resendInvite(c)),
   }
 }
 

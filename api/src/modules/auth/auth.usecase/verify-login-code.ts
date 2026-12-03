@@ -2,6 +2,7 @@ import { AppError, ErrorCode } from '@artisancode/types'
 
 import type { VerifyCodeReq } from '@/contracts/auth.contract'
 import type { LoginRes } from '@/entities/user.entity'
+import { isInviteExpired } from '@/modules/user/user.constants'
 
 import { claimAndCompare, invalidCode, isDeleted, type ResolvedAuthDeps } from './helpers'
 
@@ -23,5 +24,13 @@ export async function verifyLoginCode(
     throw new AppError(ErrorCode.FORBIDDEN, 'User account is inactive')
   }
 
-  return await deps.issueSessionFn(user)
+  let userToLogin = user
+  if (user.status === 'invited') {
+    if (isInviteExpired(user.invitedAt)) throw invalidCode()
+    const activated = await deps.userRepo.activateUser(user.id)
+    if (!activated) throw invalidCode()
+    userToLogin = activated
+  }
+
+  return await deps.issueSessionFn(userToLogin)
 }

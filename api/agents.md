@@ -63,6 +63,10 @@ Test containers carry the label `jam-coffee-test=1` and `bun run test:integratio
 
 The one-time setup token is stored in-memory per API process (printed to stdout on startup when 0 non-deleted users exist). First-run setup requires a single API replica, or entering the token printed by the specific replica handling `/api/setup`. Setup creates both the initial admin user and the `system_mail_settings` row (after `POST /api/setup/test-mail` and SMTP verification) in one transaction; `GET /api/setup/status` reports `needsSetup` and `hasSystemMail` (setup is complete only when both an admin and system mail exist).
 
+## User Invitations
+
+Users created via `POST /api/users` start with `status = 'invited'` and `invited_at = now()`, and receive an email invitation (7-day expiry, `INVITE_EXPIRY_DAYS`) after commit; email failure logs and returns `inviteSent: false` without rolling back the user. First OTP verification (`verify-login-code`) atomically activates `invited` → `active` if not expired; `POST /api/users/:id/resend-invite` resets `invited_at` and resends the invitation. Admins cannot manually set status to `invited` via `PUT /api/users/:id`.
+
 ## Environment & Encryption
 
 - Required env vars per process role (`server`, `worker`, `scheduler`, `cron`) are defined in `REQUIRED_FOR` (and `GOWA_REQUIRED_FOR` when `WHATSAPP_PROVIDER=gowa`) in `src/config/env.schema.ts` and documented in `api/.env.example`. The required `--mode=<server|worker|scheduler|cron>` CLI flag (`src/config/app-mode.ts`) selects the process role; standalone CLI scripts (`seed`, `secrets:rotate`, `change_user_credentials`) use `loadScriptEnv` (`src/config/script-env.ts`) and do not require `--mode`.

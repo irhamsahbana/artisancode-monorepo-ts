@@ -1,4 +1,4 @@
-import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
+import { Lock, Mail, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useHasPermission, useMe } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-roles";
 import { useServerTable } from "@/hooks/use-server-table";
-import { useDeleteUser } from "@/hooks/use-users";
+import { useDeleteUser, useResendInvite } from "@/hooks/use-users";
 import { queryKeys } from "@/lib/query-keys";
 import { userService } from "@/services/user";
 
@@ -25,9 +25,17 @@ export function UserList() {
   const roles = rolesData?.items ?? [];
   const { data: me } = useMe();
   const { mutate: deleteUser } = useDeleteUser();
+  const { mutate: doResendInvite, isPending: isResending } = useResendInvite();
   const canCreate = useHasPermission("users.create");
   const canUpdate = useHasPermission("users.update");
   const canDelete = useHasPermission("users.delete");
+
+  function handleResendInvite(user: UserAccount) {
+    doResendInvite(user.id, {
+      onSuccess: () => toast.success("Email undangan berhasil dikirim ulang."),
+      onError: (err) => toast.error(err.message || "Gagal mengirim ulang undangan."),
+    });
+  }
 
   const table = useServerTable<UserAccount>({
     queryKey: (params) => queryKeys.users.list(params),
@@ -84,11 +92,35 @@ export function UserList() {
     {
       key: "status",
       label: "Status",
-      render: (u) => (
-        <Badge variant={u.status === "active" ? "default" : "outline"}>
-          {u.status === "active" ? "Aktif" : "Nonaktif"}
-        </Badge>
-      ),
+      render: (u) => {
+        if (u.status === "invited") {
+          const expiresAt = u.inviteExpiresAt;
+          const isExpired = expiresAt
+            ? new Date(expiresAt).getTime() <= Date.now()
+            : false;
+          const tooltip = expiresAt
+            ? new Date(expiresAt).toLocaleString("id-ID")
+            : undefined;
+
+          if (isExpired) {
+            return (
+              <Badge variant="destructive" title={tooltip}>
+                Diundang (kedaluwarsa)
+              </Badge>
+            );
+          }
+          return (
+            <Badge variant="secondary" title={tooltip}>
+              Diundang
+            </Badge>
+          );
+        }
+        return (
+          <Badge variant={u.status === "active" ? "default" : "outline"}>
+            {u.status === "active" ? "Aktif" : "Nonaktif"}
+          </Badge>
+        );
+      },
     },
   ];
 
@@ -120,6 +152,17 @@ export function UserList() {
         onLoadMore={table.onLoadMore}
         actions={(user) => (
           <div className="flex items-center gap-1">
+            {user.status === "invited" && (
+              <Button
+                variant="ghost"
+                size="icon"
+                title="Kirim ulang undangan"
+                disabled={!canUpdate || isResending}
+                onClick={() => handleResendInvite(user)}
+              >
+                <Mail className="h-4 w-4" />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"

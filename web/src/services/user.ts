@@ -2,6 +2,7 @@ import { api } from "@/lib/api";
 
 import type {
   CreateUserAccountReq,
+  CreateUserAccountRes,
   UpdateUserAccountReq,
   UserAccount,
   UserAccountList,
@@ -20,10 +21,14 @@ export const userService = {
       params as Record<string, string | number | boolean | undefined>,
     ),
 
-  create: (body: CreateUserAccountReq) => api.post<UserAccount>("/users", body),
+  create: (body: CreateUserAccountReq) =>
+    api.post<CreateUserAccountRes>("/users", body),
 
   update: (id: string, body: UpdateUserAccountReq) =>
     api.put<UserAccount>(`/users/${id}`, body),
 
   delete: (id: string) => api.del(`/users/${id}`),
+
+  resendInvite: (id: string) =>
+    api.post<{ message: string }>(`/users/${id}/resend-invite`, {}),
 };

@@ -20,6 +20,7 @@ export async function createUser(
       countryCode: req.country_code,
       roleId: req.role_id,
       status: req.status || 'active',
+      invitedAt: req.invited_at ?? null,
     })
     .returning()
   return deps.toEntity(row)

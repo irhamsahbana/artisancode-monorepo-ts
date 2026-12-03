@@ -1,9 +1,11 @@
 import { PaginationMetadata, PaginationQuery } from './pagination.entity'
 import { BaseEntity } from './timestamp.entity'
 
-export type UserStatus = 'active' | 'inactive'
+export type UserStatus = 'active' | 'inactive' | 'invited'
 
-export const UserStatuses: UserStatus[] = ['active', 'inactive']
+export const UserStatuses: UserStatus[] = ['active', 'inactive', 'invited']
+
+export const AssignableUserStatuses: UserStatus[] = ['active', 'inactive']
 
 export interface CreateUserReq {
   name: string
@@ -12,6 +14,7 @@ export interface CreateUserReq {
   country_code: string
   role_id: string
   status?: UserStatus
+  invited_at?: Date
 }
 
 export interface UpdateAccountReq {
@@ -28,6 +31,7 @@ export interface UpdateUserReq {
   country_code?: string
   role_id?: string
   status?: UserStatus
+  invited_at?: Date
 }
 
 export interface GetUserReq {
@@ -44,8 +48,14 @@ export interface User extends BaseEntity {
   phone: string
   countryCode: string
   status: UserStatus
+  invitedAt?: Date | null
+  inviteExpiresAt?: Date | null
   isProtected: boolean
   tokenVersion: number
+}
+
+export interface CreateUserRes extends User {
+  inviteSent: boolean
 }
 
 export interface UserList {

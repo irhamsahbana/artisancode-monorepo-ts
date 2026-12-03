@@ -1,6 +1,8 @@
 import type { PaginationMetadata } from './common'
 
-export type UserAccountStatus = 'active' | 'inactive'
+export type UserAccountStatus = 'active' | 'inactive' | 'invited'
+
+export type AssignableUserAccountStatus = 'active' | 'inactive'
 
 export interface UserAccount {
   id: string
@@ -10,9 +12,15 @@ export interface UserAccount {
   phone: string
   countryCode: string
   status: UserAccountStatus
+  invitedAt?: string | null
+  inviteExpiresAt?: string | null
   isProtected: boolean
   createdAt: string
   updatedAt: string
+}
+
+export interface CreateUserAccountRes extends UserAccount {
+  inviteSent: boolean
 }
 
 export interface CreateUserAccountReq {
@@ -29,7 +37,7 @@ export interface UpdateUserAccountReq {
   phone?: string
   country_code?: string
   role_id?: string
-  status?: UserAccountStatus
+  status?: AssignableUserAccountStatus
 }
 
 export interface GetUserAccountReq {

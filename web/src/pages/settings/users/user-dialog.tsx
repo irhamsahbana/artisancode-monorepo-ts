@@ -135,17 +135,20 @@ export function UserDialog({
                 </FormItem>
               )}
             />
-            {isEditing && (
+            {isEditing ? (
               <FormField
                 control={form.control}
                 name="status"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select
+                      value={field.value === "invited" ? "" : field.value}
+                      onValueChange={field.onChange}
+                    >
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue />
+                          <SelectValue placeholder="Diundang (menunggu aktivasi)" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -157,6 +160,10 @@ export function UserDialog({
                   </FormItem>
                 )}
               />
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Undangan masuk dengan kode OTP akan dikirim ke email pengguna.
+              </p>
             )}
           </form>
         </Form>

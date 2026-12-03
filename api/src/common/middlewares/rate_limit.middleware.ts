@@ -17,6 +17,7 @@ export const RateLimitKey = {
   SYSTEM_MAIL_WRITE: 'system-mail:write',
   SYSTEM_MAIL_TEST: 'system-mail:test',
   QUOTATION_CREATE: 'quotation:create',
+  USER_RESEND_INVITE: 'user:resend-invite',
 } as const
 export type RateLimitKey = (typeof RateLimitKey)[keyof typeof RateLimitKey]
 

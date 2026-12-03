@@ -2,6 +2,8 @@ import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const statusEnum = pgEnum('status', ['active', 'inactive'])
 
+export const userStatusEnum = pgEnum('user_status', ['active', 'inactive', 'invited'])
+
 // Customers are always businesses — personal/individual data lives on
 // contacts (key persons) instead.
 export const companyTypeEnum = pgEnum('company_type', [

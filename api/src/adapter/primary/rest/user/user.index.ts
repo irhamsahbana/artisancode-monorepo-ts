@@ -3,6 +3,7 @@ import { Hono } from 'hono'
 import { createUserRepo } from '@/adapter/secondary/repository/user/user.repo'
 import { authenticate } from '@/common/middlewares/auth.middleware'
 import { requirePermission } from '@/common/middlewares/permission.middleware'
+import { rateLimit, RateLimitKey } from '@/common/middlewares/rate_limit.middleware'
 import { validate, validateQuery } from '@/common/middlewares/validation.middleware'
 import { createUserUsecase } from '@/modules/user/user.usecase'
 
@@ -43,6 +44,18 @@ router.put(
   requirePermission('users.update'),
   validate(Schema.updateUserSchema),
   handler.update,
+)
+router.post(
+  '/:id/resend-invite',
+  authenticate,
+  requirePermission('users.update'),
+  rateLimit({
+    windowMs: 60_000,
+    max: 5,
+    keyPrefix: RateLimitKey.USER_RESEND_INVITE,
+    by: (c) => c.req.param('id') ?? '',
+  }),
+  handler.resendInvite,
 )
 router.delete('/:id', authenticate, requirePermission('users.delete'), handler.delete)
 

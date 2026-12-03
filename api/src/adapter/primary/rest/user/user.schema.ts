@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { UserStatuses } from '@/entities/user.entity'
+import { AssignableUserStatuses, UserStatuses } from '@/entities/user.entity'
 
 export const createUserSchema = z.object({
   name: z.string().min(3).max(100),
@@ -17,7 +17,7 @@ export const updateUserSchema = z.object({
   phone: z.string().max(20).optional(),
   country_code: z.string().min(1).max(4).optional(),
   role_id: z.uuid().optional(),
-  status: z.enum(UserStatuses as [string, ...string[]]).optional(),
+  status: z.enum(AssignableUserStatuses as [string, ...string[]]).optional(),
 })
 
 export const refreshTokenSchema = z.object({

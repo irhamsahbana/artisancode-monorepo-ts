@@ -131,7 +131,9 @@ export {
 export type {
   UserAccount,
   UserAccountStatus,
+  AssignableUserAccountStatus,
   CreateUserAccountReq,
+  CreateUserAccountRes,
   UpdateUserAccountReq,
   GetUserAccountReq,
   UserAccountList,

@@ -109,6 +109,12 @@ function makeHarness(opts: { user?: User | null; mailConfigured?: boolean } = {}
       target.tokenVersion = (target.tokenVersion ?? 0) + 1
       return { ...target }
     }),
+    activateUser: mock(async (id: string) => {
+      const target = allUsers().find((u) => u.id === id && u.status === 'invited')
+      if (!target) return null
+      target.status = 'active'
+      return { ...target }
+    }),
   } as unknown as IUserRepo
 
   const transactor: ITransactor = {
@@ -150,7 +156,17 @@ function makeHarness(opts: { user?: User | null; mailConfigured?: boolean } = {}
     cooldowns,
   })
 
-  return { usecase, otps, sentEmails, cooldowns, issueSessionFn, tokenRepo, extraUsers, notifier }
+  return {
+    usecase,
+    otps,
+    sentEmails,
+    cooldowns,
+    issueSessionFn,
+    tokenRepo,
+    userRepo,
+    extraUsers,
+    notifier,
+  }
 }
 
 function extractCode(text: string): string {
@@ -302,5 +318,44 @@ describe('AuthUsecase (Email Change OTP)', () => {
     expect(session.tokenVersion).toBe(1)
     expect(h.otps[0].consumedAt).not.toBeNull()
     expect(h.notifier.notify).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('AuthUsecase invited users', () => {
+  it('sends login OTP to valid invited user and activates account on verify', async () => {
+    const invitedUser = makeUser({ status: 'invited', invitedAt: new Date() })
+    const h = makeHarness({ user: invitedUser })
+
+    const res = await h.usecase.requestLoginCode({ email: 'andi@wika.test' })
+    expect(res).toEqual({ sent: true, retryAfterSeconds: 60 })
+    await new Promise((r) => setTimeout(r, 10))
+    expect(h.sentEmails).toHaveLength(1)
+
+    const code = extractCode(h.sentEmails[0].text)
+    const session = await h.usecase.verifyLoginCode({ email: 'andi@wika.test', code })
+    expect(session.status).toBe('active')
+    expect(h.userRepo.activateUser).toHaveBeenCalledWith('user-1')
+  })
+
+  it('does not send login OTP when invite is expired and rejects verify', async () => {
+    const eightDaysAgo = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000)
+    const expiredUser = makeUser({ status: 'invited', invitedAt: eightDaysAgo })
+    const h = makeHarness({ user: expiredUser })
+
+    const res = await h.usecase.requestLoginCode({ email: 'andi@wika.test' })
+    expect(res).toEqual({ sent: true, retryAfterSeconds: 60 })
+    await new Promise((r) => setTimeout(r, 10))
+    expect(h.sentEmails).toHaveLength(0)
+
+    await h.tokenRepo.createOtp({
+      email: 'andi@wika.test',
+      purpose: 'login',
+      codeHash: 'deadbeef',
+      expiresAt: new Date(Date.now() + 60_000),
+    })
+    await expect(
+      h.usecase.verifyLoginCode({ email: 'andi@wika.test', code: '123456' }),
+    ).rejects.toMatchObject({ code: ErrorCode.VALIDATION_ERROR })
+    expect(h.userRepo.activateUser).not.toHaveBeenCalled()
   })
 })

@@ -1,5 +1,5 @@
 {
-  "id": "9915ca6e-8eea-449f-9530-bfd1371ed4cc",
+  "id": "97138f17-1901-41b3-b04a-c13680554963",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -2278,11 +2278,17 @@
         },
         "status": {
           "name": "status",
-          "type": "status",
+          "type": "user_status",
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": true,
           "default": "'active'"
+        },
+        "invited_at": {
+          "name": "invited_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "is_protected": {
           "name": "is_protected",
@@ -2671,6 +2677,15 @@
         "time",
         "quantity",
         "other"
+      ]
+    },
+    "public.user_status": {
+      "name": "user_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "inactive",
+        "invited"
       ]
     }
   },
