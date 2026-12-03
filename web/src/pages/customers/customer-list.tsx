@@ -137,9 +137,11 @@ export function CustomerList() {
               size="sm"
               onClick={() => setImportOpen(true)}
               disabled={!canCreate}
+              aria-label="Import Excel"
+              title="Import Excel"
             >
-              <FileSpreadsheet className="mr-1 h-4 w-4" />
-              Import Excel
+              <FileSpreadsheet className="h-4 w-4 sm:mr-1" />
+              <span className="hidden sm:inline">Import Excel</span>
             </Button>
             <Button
               size="sm"
