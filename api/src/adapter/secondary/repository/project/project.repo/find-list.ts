@@ -33,7 +33,7 @@ export async function findProjectList(
       .select()
       .from(projects)
       .where(where)
-      .orderBy(sql`${projects.createdAt} desc`)
+      .orderBy(sql`${projects.createdAt} desc, ${projects.id} desc`)
       .limit(per_page)
       .offset(offset),
     exec

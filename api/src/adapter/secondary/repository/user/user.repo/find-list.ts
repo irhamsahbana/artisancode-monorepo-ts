@@ -33,7 +33,7 @@ export async function findUserList(
       .select()
       .from(users)
       .where(where)
-      .orderBy(sql`${users.createdAt} desc`)
+      .orderBy(sql`${users.createdAt} desc, ${users.id} desc`)
       .limit(per_page)
       .offset(offset),
     exec

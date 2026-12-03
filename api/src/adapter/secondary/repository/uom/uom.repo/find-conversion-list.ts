@@ -20,7 +20,7 @@ export async function findConversionList(
       .select()
       .from(unitConversions)
       .where(isNull(unitConversions.deletedAt))
-      .orderBy(asc(unitConversions.createdAt))
+      .orderBy(asc(unitConversions.createdAt), asc(unitConversions.id))
       .limit(per_page)
       .offset(offset),
     exec

@@ -24,7 +24,7 @@ export async function findRatingList(
       .select()
       .from(customerRatings)
       .where(where)
-      .orderBy(sql`${customerRatings.ratingDate} desc`)
+      .orderBy(sql`${customerRatings.ratingDate} desc, ${customerRatings.id} desc`)
       .limit(per_page)
       .offset(offset),
     exec

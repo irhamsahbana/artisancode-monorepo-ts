@@ -28,7 +28,7 @@ export async function findPermissionList(
       .select()
       .from(permissions)
       .where(where)
-      .orderBy(permissions.name)
+      .orderBy(permissions.name, permissions.id)
       .limit(per_page)
       .offset(offset),
     exec

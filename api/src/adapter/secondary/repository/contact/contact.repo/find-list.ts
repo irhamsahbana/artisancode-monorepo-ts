@@ -22,7 +22,7 @@ export async function findContactList(
       .select()
       .from(contacts)
       .where(where)
-      .orderBy(sql`${contacts.isPrimary} desc, ${contacts.createdAt} asc`)
+      .orderBy(sql`${contacts.isPrimary} desc, ${contacts.createdAt} asc, ${contacts.id} asc`)
       .limit(per_page)
       .offset(offset),
     exec

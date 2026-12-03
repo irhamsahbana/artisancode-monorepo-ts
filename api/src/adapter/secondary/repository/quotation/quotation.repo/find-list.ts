@@ -31,7 +31,7 @@ export async function findQuotationList(
       .select()
       .from(quotations)
       .where(where)
-      .orderBy(desc(quotations.createdAt))
+      .orderBy(desc(quotations.createdAt), desc(quotations.id))
       .limit(per_page)
       .offset((page - 1) * per_page),
     exec

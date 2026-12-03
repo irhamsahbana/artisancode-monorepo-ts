@@ -47,7 +47,7 @@ async function queryContacts(
     .from(contacts)
     .innerJoin(customers, eq(contacts.customerId, customers.id))
     .where(and(...conditions))
-    .orderBy(contacts.name)
+    .orderBy(contacts.name, contacts.id)
 
   const mapped = rows.map((row) => ({
     contact: toContactEntity(row.contact),

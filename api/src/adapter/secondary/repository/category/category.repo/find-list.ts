@@ -1,4 +1,4 @@
-import { asc, eq, and, ilike, isNull, sql } from 'drizzle-orm'
+import { and, eq, ilike, isNull, sql } from 'drizzle-orm'
 
 import { getExecutor } from '@/common/executor'
 import { categories } from '@/db/schema'
@@ -36,7 +36,11 @@ export async function findCategoryList(
       .select()
       .from(categories)
       .where(where)
-      .orderBy(sort === 'name' ? asc(categories.name) : sql`${categories.createdAt} desc`)
+      .orderBy(
+        sort === 'name'
+          ? sql`${categories.name} asc, ${categories.id} asc`
+          : sql`${categories.createdAt} desc, ${categories.id} desc`,
+      )
       .limit(per_page)
       .offset(offset),
     exec

@@ -32,7 +32,7 @@ export async function findRoleList(
       .select()
       .from(roles)
       .where(where)
-      .orderBy(sql`${roles.createdAt} desc`)
+      .orderBy(sql`${roles.createdAt} desc, ${roles.id} desc`)
       .limit(per_page)
       .offset(offset),
     exec

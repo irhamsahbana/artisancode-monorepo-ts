@@ -25,7 +25,7 @@ export async function findProductList(
       .select()
       .from(products)
       .where(where)
-      .orderBy(asc(products.name))
+      .orderBy(asc(products.name), asc(products.id))
       .limit(per_page)
       .offset(offset),
     exec

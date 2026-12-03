@@ -35,14 +35,14 @@ export async function findCustomerList(
     conditions.push(eq(customers.hasContractHistory, hasContractHistory))
 
   const where = and(...conditions)
-  const exec = getExecutor()
+  const exec = deps.exec ?? getExecutor()
 
   const [items, countResult] = await Promise.all([
     exec
       .select()
       .from(customers)
       .where(where)
-      .orderBy(sql`${customers.createdAt} desc`)
+      .orderBy(sql`${customers.createdAt} desc, ${customers.id} desc`)
       .limit(per_page)
       .offset(offset),
     exec

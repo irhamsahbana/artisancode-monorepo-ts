@@ -1,6 +1,7 @@
 import { withSpan } from '@artisancode/observability'
 
 import { customerFieldContext, decryptOptional } from '@/common/encryption'
+import type { Executor } from '@/common/executor'
 import { ICustomerRepo } from '@/contracts/customer.contract'
 import { customers } from '@/db/schema'
 import * as Entity from '@/entities/customer.entity'
@@ -14,6 +15,7 @@ import { updateCustomer } from './customer.repo/update'
 
 export interface CustomerRepoDeps {
   toEntity: (data: typeof customers.$inferSelect) => Entity.Customer
+  exec?: Executor
 }
 
 export function toCustomerEntity(data: typeof customers.$inferSelect): Entity.Customer {

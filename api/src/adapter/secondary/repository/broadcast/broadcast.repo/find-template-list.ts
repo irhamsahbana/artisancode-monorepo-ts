@@ -17,7 +17,7 @@ export async function findBroadcastTemplateList(
       .select()
       .from(broadcastTemplates)
       .where(isNull(broadcastTemplates.deletedAt))
-      .orderBy(desc(broadcastTemplates.createdAt))
+      .orderBy(desc(broadcastTemplates.createdAt), desc(broadcastTemplates.id))
       .limit(perPage)
       .offset((page - 1) * perPage),
     exec
