@@ -1,5 +1,3 @@
-import { RefreshCw } from "lucide-react";
-
 import { CountryCodeSelect } from "@/components/shared/country-code-select";
 import {
   ResponsiveDialog,
@@ -18,7 +16,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
 import {
   Select,
   SelectContent,
@@ -46,7 +43,6 @@ export function UserDialog({
     isEditing,
     canSubmit,
     isSaving,
-    generateAndFillPassword,
     onSubmit,
   } = useUserForm(open, editing, () => onOpenChange(false));
 
@@ -115,31 +111,6 @@ export function UserDialog({
                 </FormItem>
               )}
             />
-            {!isEditing && (
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="flex items-center justify-between">
-                      <FormLabel>Password</FormLabel>
-                      <button
-                        type="button"
-                        className="flex items-center gap-1 text-xs text-primary hover:underline"
-                        onClick={generateAndFillPassword}
-                      >
-                        <RefreshCw className="h-3 w-3" />
-                        Generate
-                      </button>
-                    </div>
-                    <FormControl>
-                      <PasswordInput placeholder="Password" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
             <FormField
               control={form.control}
               name="roleId"

@@ -4,13 +4,11 @@ import { getExecutor } from '@/common/executor'
 import { users } from '@/db/schema'
 import * as Entity from '@/entities/user.entity'
 
-export async function findUserByEmailForLogin(
-  email: string,
-): Promise<(Entity.User & { password: string }) | null> {
+export async function findUserByEmailForLogin(email: string): Promise<Entity.User | null> {
   const [row] = await getExecutor()
     .select()
     .from(users)
     .where(and(eq(users.email, email), isNull(users.deletedAt)))
     .limit(1)
-  return (row as Entity.User & { password: string }) ?? null
+  return (row as unknown as Entity.User) ?? null
 }

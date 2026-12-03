@@ -1,6 +1,13 @@
 export type { PaginationQuery, PaginationMetadata } from './common'
 export type { ActivityLog, GetActivityLogReq, ActivityLogList } from './activity-log'
-export type { LoginReq, LoginRes, User, UpdateAccountReq } from './auth'
+export type {
+  LoginRes,
+  RequestLoginCodeReq,
+  RequestLoginCodeRes,
+  UpdateAccountReq,
+  User,
+  VerifyLoginCodeReq,
+} from './auth'
 export type {
   Contact,
   CreateContactReq,

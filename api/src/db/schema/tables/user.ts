@@ -11,7 +11,6 @@ export const users = pgTable('users', {
   roleId: uuid('role_id').notNull(),
   name: text('name').notNull().default(''),
   email: text('email').notNull().unique(),
-  password: text('password').notNull(),
   phone: text('phone').notNull().default(''),
   countryCode: text('country_code').notNull().default('62'),
   status: statusEnum('status').notNull().default('active'),

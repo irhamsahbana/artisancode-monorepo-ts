@@ -8,24 +8,16 @@ export const UserStatuses: UserStatus[] = ['active', 'inactive']
 export interface CreateUserReq {
   name: string
   email: string
-  password: string
   phone: string
   country_code: string
   role_id: string
   status?: UserStatus
 }
 
-export interface LoginReq {
-  email: string
-  password: string
-}
-
 export interface UpdateAccountReq {
   id: string
   name?: string
   email?: string
-  current_password?: string
-  new_password?: string
 }
 
 export interface UpdateUserReq {
@@ -68,23 +60,4 @@ export interface LoginRes extends User {
 
 export interface RefreshTokenReq {
   refresh_token: string
-}
-
-export interface RegisterReq {
-  company_name: string
-  name: string
-  email: string
-  password: string
-  phone: string
-}
-
-export interface RegisterRes {
-  company: {
-    id: string
-    name: string
-  }
-  user: {
-    id: string
-    email: string
-  }
 }

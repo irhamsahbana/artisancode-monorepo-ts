@@ -7,9 +7,18 @@ export interface User {
   permissions: Permission[]
 }
 
-export interface LoginReq {
+export interface RequestLoginCodeReq {
   email: string
-  password: string
+}
+
+export interface RequestLoginCodeRes {
+  sent: boolean
+  retryAfterSeconds: number
+}
+
+export interface VerifyLoginCodeReq {
+  email: string
+  code: string
 }
 
 export interface LoginRes {
@@ -21,6 +30,4 @@ export interface LoginRes {
 export interface UpdateAccountReq {
   name?: string
   email?: string
-  currentPassword?: string
-  newPassword?: string
 }

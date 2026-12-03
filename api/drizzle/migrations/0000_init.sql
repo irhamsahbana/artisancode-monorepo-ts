@@ -140,6 +140,18 @@ CREATE TABLE "customers" (
 	"deleted_at" timestamp with time zone
 );
 --> statement-breakpoint
+CREATE TABLE "email_otps" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
+	"email" text NOT NULL,
+	"purpose" text NOT NULL,
+	"code_hash" text NOT NULL,
+	"attempts" integer DEFAULT 0 NOT NULL,
+	"expires_at" timestamp with time zone NOT NULL,
+	"consumed_at" timestamp with time zone,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "permissions" (
 	"id" uuid PRIMARY KEY DEFAULT uuidv7() NOT NULL,
 	"name" text NOT NULL,
@@ -270,7 +282,6 @@ CREATE TABLE "users" (
 	"role_id" uuid NOT NULL,
 	"name" text DEFAULT '' NOT NULL,
 	"email" text NOT NULL,
-	"password" text NOT NULL,
 	"phone" text DEFAULT '' NOT NULL,
 	"country_code" text DEFAULT '62' NOT NULL,
 	"status" "status" DEFAULT 'active' NOT NULL,
@@ -341,6 +352,7 @@ CREATE INDEX "contacts_customer_id_deleted_at_idx" ON "contacts" USING btree ("c
 CREATE INDEX "customer_ratings_customer_id_idx" ON "customer_ratings" USING btree ("customer_id");--> statement-breakpoint
 CREATE INDEX "customer_ratings_contact_id_idx" ON "customer_ratings" USING btree ("contact_id");--> statement-breakpoint
 CREATE INDEX "customers_deleted_at_idx" ON "customers" USING btree ("deleted_at");--> statement-breakpoint
+CREATE INDEX "email_otps_email_purpose_idx" ON "email_otps" USING btree ("email","purpose");--> statement-breakpoint
 CREATE INDEX "permissions_deleted_at_idx" ON "permissions" USING btree ("deleted_at");--> statement-breakpoint
 CREATE INDEX "products_status_deleted_at_idx" ON "products" USING btree ("status","deleted_at");--> statement-breakpoint
 CREATE INDEX "products_name_idx" ON "products" USING btree ("name");--> statement-breakpoint

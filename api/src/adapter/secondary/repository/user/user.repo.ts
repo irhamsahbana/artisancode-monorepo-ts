@@ -18,9 +18,7 @@ export interface UserRepoDeps {
 }
 
 function toEntity(data: typeof users.$inferSelect): Entity.User {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { password, ...rest } = data
-  return rest as unknown as Entity.User
+  return data as unknown as Entity.User
 }
 
 export function createUserRepo(): IUserRepo {

@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 
+import authRouter from '@/adapter/primary/rest/auth/auth.index'
 import birthdayGreetingRouter from '@/adapter/primary/rest/birthday_greeting/birthday_greeting.index'
 import broadcastRouter from '@/adapter/primary/rest/broadcast/broadcast.index'
 import categoryRouter from '@/adapter/primary/rest/category/category.index'
@@ -34,6 +35,7 @@ router.route('/roles', roleRouter)
 router.route('/permissions', permissionRouter)
 router.route('/system-mail', systemMailRouter)
 router.route('/auth/whatsapp-login', whatsappLoginRouter)
+router.route('/auth', authRouter)
 router.route('/whatsapp', whatsappRouter)
 
 // Core CRM

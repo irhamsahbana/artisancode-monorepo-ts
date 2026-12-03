@@ -53,7 +53,6 @@ export async function completeSetup(deps: SetupUsecaseDeps, req: SetupReq): Prom
     const user = await d.repo.createInitialAdmin({
       name: req.name.trim(),
       email: adminEmail,
-      password: req.password,
       systemMail: {
         id: systemMailId,
         host: smtpHost,

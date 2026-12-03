@@ -1,9 +1,5 @@
-import crypto from 'crypto'
-
 import { normalizePhoneDigits } from '@artisancode/phone'
 import { eq } from 'drizzle-orm'
-
-import { hashPassword } from '@/common/password'
 
 import * as schema from '../schema'
 import { db } from './client'
@@ -15,17 +11,6 @@ export interface SeededUserCredential {
   email: string
   phone: string
   role: string
-  password: string
-}
-
-function generateRandomPassword(length = 12): string {
-  const chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  const bytes = crypto.randomBytes(length)
-  let result = ''
-  for (let i = 0; i < length; i++) {
-    result += chars[bytes[i] % chars.length]
-  }
-  return result
 }
 
 interface SeedUserConfig {
@@ -76,12 +61,6 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
   }
 
   for (const userConfig of SEED_USERS) {
-    // Fixed password via SEED_PASSWORD_<KEY> (e.g. SEED_PASSWORD_FAHRI) so re-seeding
-    // keeps it; falls back to a random one that is printed at the end of the seed run.
-    const rawPassword =
-      process.env[`SEED_PASSWORD_${userConfig.seedKey}`] || generateRandomPassword(12)
-    const hashedPassword = await hashPassword(rawPassword)
-
     const normalizedPhone = userConfig.rawPhone
       ? normalizePhoneDigits(userConfig.rawPhone, userConfig.countryCode)
       : ''
@@ -102,7 +81,6 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
         .set({
           name: userConfig.name,
           email: userConfig.email,
-          password: hashedPassword,
           phone: normalizedPhone,
           countryCode: userConfig.countryCode,
           roleId,
@@ -115,7 +93,6 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
         roleId,
         name: userConfig.name,
         email: userConfig.email,
-        password: hashedPassword,
         phone: normalizedPhone,
         countryCode: userConfig.countryCode,
         status: 'active',
@@ -131,7 +108,6 @@ export async function seedUsers(roleId: string): Promise<SeededUserCredential[]>
       email: userConfig.email,
       phone: normalizedPhone ? `+${userConfig.countryCode} ${normalizedPhone}` : '-',
       role: 'Admin',
-      password: rawPassword,
     })
   }
 

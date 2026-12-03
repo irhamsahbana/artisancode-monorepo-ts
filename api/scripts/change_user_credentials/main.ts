@@ -1,9 +1,8 @@
 import { z } from 'zod'
 
-import { isEmailTaken, searchUsers, setUserEmail, setUserPassword, type UserSummary } from './db'
-import { choose, confirm, promptText, selectUser } from './tui'
+import { isEmailTaken, searchUsers, setUserEmail, type UserSummary } from './db'
+import { confirm, promptText, selectUser } from './tui'
 
-const MIN_PASSWORD_LENGTH = 6 // matches user.schema.ts's new_password/password validation
 const emailSchema = z.email() // same validator as user.schema.ts
 
 export async function main(): Promise<void> {
@@ -21,25 +20,7 @@ export async function main(): Promise<void> {
     return
   }
 
-  const action = await choose(`${user.name || '(tanpa nama)'} <${user.email}>`, [
-    { value: 'password', name: 'Ganti password', description: 'Set a new login password' },
-    { value: 'email', name: 'Ganti email', description: 'Change the login email' },
-  ])
-
-  if (action === 'password') await changePassword(user)
-  else await changeEmail(user)
-}
-
-async function changePassword(user: UserSummary): Promise<void> {
-  if (!(await confirmChange('Ganti Password User', `Change password for ${label(user)}?`))) return
-
-  let newPassword = ''
-  while (newPassword.length < MIN_PASSWORD_LENGTH) {
-    newPassword = await promptText('New password', `at least ${MIN_PASSWORD_LENGTH} characters`)
-  }
-
-  await setUserPassword(user.id, newPassword)
-  console.log(`Password for ${user.email} changed.`)
+  await changeEmail(user)
 }
 
 async function changeEmail(user: UserSummary): Promise<void> {
@@ -59,22 +40,17 @@ async function changeEmail(user: UserSummary): Promise<void> {
   }
 
   if (
-    !(await confirmChange(
+    !(await confirm(
       'Ganti Email User',
-      `Change email for ${label(user)}\nto <${newEmail}>?`,
+      `Change email for ${label(user)}\nto <${newEmail}>?\n\nThis cannot be undone after commit.`,
     ))
   ) {
+    console.log('Cancelled — nothing was written.')
     return
   }
 
   await setUserEmail(user.id, newEmail)
   console.log(`Email changed: ${user.email} → ${newEmail}.`)
-}
-
-async function confirmChange(title: string, question: string): Promise<boolean> {
-  const ok = await confirm(title, `${question}\n\nThis cannot be undone after commit.`)
-  if (!ok) console.log('Cancelled — nothing was written.')
-  return ok
 }
 
 function label(user: UserSummary): string {

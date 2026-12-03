@@ -7,7 +7,6 @@ import { createUser } from './user.usecase/create'
 import { deleteUser } from './user.usecase/delete'
 import { findUserById } from './user.usecase/find-by-id'
 import { findUserList } from './user.usecase/find-list'
-import { loginUser } from './user.usecase/login'
 import { refreshUserToken } from './user.usecase/refresh-token'
 import { updateUser } from './user.usecase/update'
 
@@ -21,7 +20,6 @@ export function createUserUsecase(repo: IUserRepo, notifier?: Notifier): IUserUs
 
   return {
     create: (req) => withSpan('UserUsecase.create', () => createUser(deps, req)),
-    login: (req) => withSpan('UserUsecase.login', () => loginUser(deps, req)),
     refreshToken: (req) => withSpan('UserUsecase.refreshToken', () => refreshUserToken(deps, req)),
     findList: (req) => withSpan('UserUsecase.findList', () => findUserList(deps, req)),
     findById: (id) => withSpan('UserUsecase.findById', () => findUserById(deps, id)),

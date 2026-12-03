@@ -3,13 +3,32 @@ import { httpClient } from "@artisancode/http-client";
 import { env } from "@/config/env";
 import { api, camelKeys } from "@/lib/api";
 
-import type { LoginReq, LoginRes, User } from "@artisancode/api-types";
+import type {
+  LoginRes,
+  RequestLoginCodeReq,
+  RequestLoginCodeRes,
+  User,
+  VerifyLoginCodeReq,
+} from "@artisancode/api-types";
 import type { RestResponse } from "@artisancode/types";
 
-export async function login(req: LoginReq): Promise<LoginRes> {
+export async function requestLoginCode(
+  req: RequestLoginCodeReq,
+): Promise<RequestLoginCodeRes> {
   const res = await httpClient<RestResponse>(
     env.API_BASE_URL,
-    "/api/users/login",
+    "/api/auth/login/request-code",
+    { method: "POST", body: req },
+  );
+  return camelKeys<RequestLoginCodeRes>(res.data.data);
+}
+
+export async function verifyLoginCode(
+  req: VerifyLoginCodeReq,
+): Promise<LoginRes> {
+  const res = await httpClient<RestResponse>(
+    env.API_BASE_URL,
+    "/api/auth/login/verify-code",
     { method: "POST", body: req },
   );
   return camelKeys<LoginRes>(res.data.data);

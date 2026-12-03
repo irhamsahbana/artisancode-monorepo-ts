@@ -17,7 +17,6 @@ describe('UserHandler - create', () => {
     c.set('body', {
       name: 'John',
       email: 'john@crm.com',
-      password: 'secret',
       role_ids: [],
     } as any)
     return handler.create(c)

@@ -15,7 +15,6 @@ export async function createUser(
     .values({
       name: req.name,
       email: req.email,
-      password: req.password,
       // Always store without the local trunk "0" — see find-by-phone.ts.
       phone: localPhoneDigits(req.phone),
       countryCode: req.country_code,

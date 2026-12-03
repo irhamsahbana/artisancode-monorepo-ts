@@ -7,6 +7,8 @@ import { responseError } from '@/common/rest_response'
 // Centralized so every limited route is discoverable here instead of as a
 // free-typed string scattered across route files — add new routes' keys here.
 export const RateLimitKey = {
+  AUTH_LOGIN_REQUEST: 'auth:login:request',
+  AUTH_LOGIN_VERIFY: 'auth:login:verify',
   WA_LOGIN_REQUEST: 'wa-login:request',
   WA_LOGIN_STATUS: 'wa-login:status',
   SETUP_REQUEST: 'setup:request',
@@ -23,6 +25,8 @@ interface RateLimitOptions {
   max: number
   /** Namespaces the counter so different routes don't share a bucket. */
   keyPrefix: RateLimitKey
+  /** Custom rate-limit key suffix (defaults to client IP). */
+  by?: (c: Context<AppEnv>) => string
 }
 
 function clientIp(c: Context): string {
@@ -31,9 +35,17 @@ function clientIp(c: Context): string {
   )
 }
 
-export function rateLimit({ windowMs, max, keyPrefix }: RateLimitOptions) {
+/** Composite key combining client IP and normalized email from validated body. */
+export function authRateLimitComposite(c: Context<AppEnv>): string {
+  const body = c.get('body') as { email?: string } | undefined
+  const email = body?.email?.trim().toLowerCase() || ''
+  return email ? `${clientIp(c)}:${email}` : clientIp(c)
+}
+
+export function rateLimit({ windowMs, max, keyPrefix, by }: RateLimitOptions) {
   return async (c: Context<AppEnv>, next: Next) => {
-    const { count, retryAfterMs } = await hitRateLimit(`${keyPrefix}:${clientIp(c)}`, windowMs)
+    const subject = by ? by(c) : clientIp(c)
+    const { count, retryAfterMs } = await hitRateLimit(`${keyPrefix}:${subject}`, windowMs)
 
     if (count > max) {
       c.header('Retry-After', String(Math.ceil(retryAfterMs / 1000)))

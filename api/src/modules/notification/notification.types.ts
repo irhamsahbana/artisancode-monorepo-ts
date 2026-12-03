@@ -25,7 +25,7 @@ export type NotificationEvent =
       toEmail: string
       previousEmail?: string | null
       phone?: string | null
-      changedFields: ('email' | 'password')[]
+      changedFields: 'email'[]
       changedAt: Date
     }
   | {

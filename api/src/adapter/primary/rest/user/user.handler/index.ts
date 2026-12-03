@@ -8,7 +8,6 @@ import { createUserHandler } from './create'
 import { deleteUserHandler } from './delete'
 import { findUserByIdHandler } from './find-by-id'
 import { findUserListHandler } from './find-list'
-import { loginUserHandler } from './login'
 import { logoutHandler } from './logout'
 import { getMeHandler } from './me'
 import { refreshTokenHandler } from './refresh-token'
@@ -18,7 +17,6 @@ import { updateAccountHandler } from './update-account'
 export function createUserHandlerDeps(usecase: IUserUsecase) {
   const handlers = {
     create: createUserHandler(usecase),
-    login: loginUserHandler(usecase),
     logout: logoutHandler(),
     refreshToken: refreshTokenHandler(usecase),
     findList: findUserListHandler(usecase),
@@ -31,7 +29,6 @@ export function createUserHandlerDeps(usecase: IUserUsecase) {
 
   return {
     create: (c: Context<AppEnv>) => withSpan('UserHandler.create', () => handlers.create(c)),
-    login: (c: Context<AppEnv>) => withSpan('UserHandler.login', () => handlers.login(c)),
     logout: (c: Context<AppEnv>) => withSpan('UserHandler.logout', () => handlers.logout(c)),
     refreshToken: (c: Context<AppEnv>) =>
       withSpan('UserHandler.refreshToken', () => handlers.refreshToken(c)),

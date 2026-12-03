@@ -4,6 +4,7 @@ export async function resetDatabase(): Promise<void> {
   console.log('\n[0/7] Reset database (truncating tables)...')
   await client.unsafe(`
     TRUNCATE TABLE
+      email_otps,
       whatsapp_login_requests,
       webhook_logs,
       customer_ratings,

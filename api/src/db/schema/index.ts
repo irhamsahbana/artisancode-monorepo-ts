@@ -24,6 +24,7 @@ export {
   contacts,
   customerRatings,
   customers,
+  emailOtps,
   permissions,
   products,
   projectVisits,

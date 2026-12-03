@@ -52,10 +52,9 @@ async function main() {
     console.log(`  Email    : ${cred.email}`)
     console.log(`  Telepon  : ${cred.phone}`)
     console.log(`  Role     : ${cred.role}`)
-    console.log(`  Password : ${cred.password}`)
     console.log('--------------------------------------------------------------------------------')
   }
-  console.log('  Catatan  : Simpan password acak di atas untuk masuk ke sistem.')
+  console.log('  Catatan  : Masuk menggunakan kode OTP yang dikirim ke email di atas.')
   console.log('================================================================================\n')
 
   await client.end()

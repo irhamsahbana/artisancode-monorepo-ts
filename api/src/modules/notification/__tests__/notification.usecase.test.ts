@@ -41,13 +41,13 @@ describe('renderNotification', () => {
         userName: 'Siti',
         toEmail: 'new@wika.test',
         previousEmail: 'old@wika.test',
-        changedFields: ['email', 'password'],
+        changedFields: ['email'],
         changedAt: new Date('2026-12-03T10:00:00Z'),
       },
       { webUrl: 'https://crm.wika.test' },
     )
 
-    expect(notice.text).toContain('email dan password')
+    expect(notice.text).toContain('email')
     expect(notice.text).toContain('old@wika.test')
     expect(notice.html).toContain('new@wika.test')
     expect(notice.whatsappText).toContain('Siti')

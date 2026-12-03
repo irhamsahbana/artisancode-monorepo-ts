@@ -1,18 +1,25 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 import {
-  login,
   getMe,
-  saveToken,
-  saveRefreshToken,
   logout,
+  requestLoginCode,
+  saveRefreshToken,
+  saveToken,
+  verifyLoginCode,
 } from "@/services/auth";
 
 import type { Permission } from "@artisancode/api-types";
 
-export function useLogin() {
+export function useRequestLoginCode() {
   return useMutation({
-    mutationFn: login,
+    mutationFn: requestLoginCode,
+  });
+}
+
+export function useVerifyLoginCode() {
+  return useMutation({
+    mutationFn: verifyLoginCode,
     onSuccess: (data) => {
       saveToken(data.token);
       saveRefreshToken(data.refreshToken);

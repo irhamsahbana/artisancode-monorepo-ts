@@ -14,7 +14,6 @@ const repo = createUserRepo()
 const usecase = createUserUsecase(repo)
 const handler = createUserHandlerDeps(usecase)
 
-router.post('/login', validate(Schema.loginSchema), handler.login)
 router.post('/logout', authenticate, handler.logout)
 router.post('/refresh-token', validate(Schema.refreshTokenSchema), handler.refreshToken)
 

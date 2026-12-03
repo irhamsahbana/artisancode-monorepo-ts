@@ -9,11 +9,10 @@ import { useRoles } from "@/hooks/use-roles";
 import { useCreateUser, useUpdateUser } from "@/hooks/use-users";
 
 import {
-  buildUserSchema,
   defaultUserValues,
   type UserFormValues,
+  userSchema,
 } from "./user-schema";
-import { generatePassword } from "./user-utils";
 
 import type { UserAccount } from "@artisancode/api-types";
 
@@ -32,7 +31,7 @@ export function useUserForm(
   );
 
   const form = useForm<UserFormValues>({
-    resolver: zodResolver(buildUserSchema(isEditing)),
+    resolver: zodResolver(userSchema),
     defaultValues: defaultUserValues,
   });
 
@@ -45,7 +44,6 @@ export function useUserForm(
               email: editing.email,
               phone: editing.phone,
               countryCode: editing.countryCode || DEFAULT_COUNTRY_CODE,
-              password: "",
               roleId: editing.roleId,
               status: editing.status,
             }
@@ -54,10 +52,6 @@ export function useUserForm(
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editing]);
-
-  function generateAndFillPassword() {
-    form.setValue("password", generatePassword(), { shouldValidate: true });
-  }
 
   function onSubmit(values: UserFormValues) {
     if (editing) {
@@ -73,9 +67,10 @@ export function useUserForm(
         },
         {
           onSuccess: () => {
-            toast.success("Pengguna berhasil diperbarui.");
+            toast.success("Pengguna diperbarui.");
             onSuccess();
           },
+          onError: (err) => toast.error(err.message),
         },
       );
       return;
@@ -87,21 +82,13 @@ export function useUserForm(
         email: values.email,
         phone: localPhoneDigits(values.phone),
         country_code: values.countryCode,
-        password: values.password ?? "",
         role_id: values.roleId,
       },
       {
-        onSuccess: async () => {
-          try {
-            await navigator.clipboard.writeText(
-              `Email: ${values.email}\nPassword: ${values.password}`,
-            );
-            toast.success(
-              "Pengguna ditambahkan, email & password disalin ke clipboard.",
-            );
-          } catch {
-            toast.success("Pengguna berhasil ditambahkan.");
-          }
+        onSuccess: () => {
+          toast.success(
+            "Pengguna ditambahkan. Pengguna dapat masuk menggunakan kode OTP email.",
+          );
           onSuccess();
         },
       },
@@ -114,7 +101,6 @@ export function useUserForm(
     isEditing,
     canSubmit,
     isSaving: isCreating || isUpdating,
-    generateAndFillPassword,
     onSubmit: form.handleSubmit(onSubmit),
   };
 }

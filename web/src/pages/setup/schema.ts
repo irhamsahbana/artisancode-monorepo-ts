@@ -1,12 +1,6 @@
 import { z } from "zod";
 
-export const step1Fields = [
-  "token",
-  "name",
-  "email",
-  "password",
-  "confirmPassword",
-] as const;
+export const step1Fields = ["token", "name", "email"] as const;
 
 export const step2Fields = [
   "smtpHost",
@@ -34,8 +28,6 @@ export const schema = z
     token: z.string().trim().min(1, "Kode setup wajib diisi"),
     name: z.string().trim().min(3, "Nama minimal 3 karakter").max(100),
     email: z.string().trim().email("Format email tidak valid"),
-    password: z.string().min(6, "Password minimal 6 karakter").max(100),
-    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi"),
     smtpHost: z.string().trim().min(1, "Host SMTP wajib diisi"),
     smtpPort: z.number().int().min(1, "Port tidak valid").max(65535),
     smtpSecure: z.boolean(),
@@ -49,10 +41,6 @@ export const schema = z
       .or(z.literal("")),
     smtpFromName: z.string().trim().max(100).optional(),
   })
-  .refine((v) => v.password === v.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Konfirmasi password tidak cocok",
-  })
   .refine((v) => hasSenderAddress(v.smtpFromEmail, v.smtpUsername), {
     path: ["smtpFromEmail"],
     message: "Email pengirim wajib diisi jika username bukan alamat email",
@@ -64,8 +52,6 @@ export const emptyValues: FormValues = {
   token: "",
   name: "",
   email: "",
-  password: "",
-  confirmPassword: "",
   smtpHost: "smtp.gmail.com",
   smtpPort: 465,
   smtpSecure: true,

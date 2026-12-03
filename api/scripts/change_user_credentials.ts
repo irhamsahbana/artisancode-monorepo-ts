@@ -1,5 +1,5 @@
 // Dev-only TUI: search for a user by email or name, pick from the list, then
-// set a new password or email directly in the DB.
+// set a new login email directly in the DB.
 // Usage: bun scripts/change_user_credentials.ts
 // In Docker: docker exec -it <api-container> bun scripts/change_user_credentials.ts
 

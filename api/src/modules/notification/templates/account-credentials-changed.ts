@@ -13,7 +13,7 @@ export function renderAccountCredentialsChanged(
   event: CredentialsChangedEvent,
   webUrl: string,
 ): RenderedNotice {
-  const changedLabels = event.changedFields.map((f) => (f === 'email' ? 'email' : 'password'))
+  const changedLabels = event.changedFields.map(() => 'email')
   const what = changedLabels.join(' dan ')
   const subject = `Perubahan Kredensial Akun CRM Wika`
   const when = formatDateId(event.changedAt)

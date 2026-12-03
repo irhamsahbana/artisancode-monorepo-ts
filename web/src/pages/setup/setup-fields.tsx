@@ -7,7 +7,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { PasswordInput } from "@/components/ui/password-input";
 
 import type { FormValues } from "./schema";
 import type { Control } from "react-hook-form";
@@ -23,14 +22,13 @@ export function SetupFields({ control }: { control: Control<FormValues> }) {
             <FormLabel>Kode Setup</FormLabel>
             <FormControl>
               <Input
-                placeholder="Tempel kode setup dari stdout API"
+                placeholder="Tempel kode dari log server"
                 autoComplete="off"
                 {...field}
               />
             </FormControl>
             <FormDescription>
-              Lihat log stdout container API untuk mendapatkan kode setup sekali
-              pakai.
+              Lihat terminal server API saat pertama kali dijalankan.
             </FormDescription>
             <FormMessage />
           </FormItem>
@@ -44,7 +42,7 @@ export function SetupFields({ control }: { control: Control<FormValues> }) {
             <FormLabel>Nama Lengkap</FormLabel>
             <FormControl>
               <Input
-                placeholder="Administrator"
+                placeholder="Nama administrator"
                 autoComplete="name"
                 {...field}
               />
@@ -64,40 +62,6 @@ export function SetupFields({ control }: { control: Control<FormValues> }) {
                 type="email"
                 placeholder="admin@perusahaan.com"
                 autoComplete="email"
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={control}
-        name="password"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Password</FormLabel>
-            <FormControl>
-              <PasswordInput
-                placeholder="Minimal 6 karakter"
-                autoComplete="new-password"
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-      <FormField
-        control={control}
-        name="confirmPassword"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Konfirmasi Password</FormLabel>
-            <FormControl>
-              <PasswordInput
-                placeholder="Ulangi password"
-                autoComplete="new-password"
                 {...field}
               />
             </FormControl>

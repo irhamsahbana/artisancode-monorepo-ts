@@ -1,6 +1,5 @@
 import { and, eq, ilike, isNull, ne, or, sql } from 'drizzle-orm'
 
-import { hashPassword } from '../../src/common/password'
 import { users } from '../../src/db/schema'
 import { client, db } from '../../src/db/seed/client'
 
@@ -30,13 +29,6 @@ export async function searchUsers(query: string): Promise<UserSummary[]> {
         or(ilike(users.email, pattern), ilike(users.name, pattern)),
       ),
     )
-}
-
-export async function setUserPassword(userId: string, newPassword: string): Promise<void> {
-  await db
-    .update(users)
-    .set({ password: await hashPassword(newPassword) })
-    .where(eq(users.id, userId))
 }
 
 export async function isEmailTaken(email: string, exceptUserId: string): Promise<boolean> {

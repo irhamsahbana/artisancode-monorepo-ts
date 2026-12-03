@@ -15,7 +15,6 @@ export interface SetupReq {
   token: string;
   name: string;
   email: string;
-  password: string;
   smtpHost: string;
   smtpPort: number;
   smtpSecure: boolean;

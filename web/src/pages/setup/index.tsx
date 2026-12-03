@@ -78,12 +78,6 @@ export function Setup() {
     const valid = await form.trigger(
       step1Fields as unknown as (keyof FormValues)[],
     );
-    if (form.getValues("password") !== form.getValues("confirmPassword")) {
-      form.setError("confirmPassword", {
-        message: "Konfirmasi password tidak cocok",
-      });
-      return;
-    }
     if (valid) {
       setStep(2);
     }
@@ -129,7 +123,6 @@ export function Setup() {
         token: values.token,
         name: values.name,
         email: values.email,
-        password: values.password,
         smtpHost: values.smtpHost,
         smtpPort: values.smtpPort,
         smtpSecure: values.smtpSecure,

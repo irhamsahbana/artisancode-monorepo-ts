@@ -148,7 +148,6 @@ describe('SetupUsecase', () => {
       token: 'setup-token-123',
       name: 'Admin',
       email: 'admin@wika.test',
-      password: 'password123',
     })
     expect(parsed.success).toBe(false)
   })
@@ -181,7 +180,6 @@ describe('SetupUsecase', () => {
         token: 'wrong-token',
         name: 'Admin',
         email: 'admin@wika.test',
-        password: 'password123',
         ...validSmtp,
       })
     } catch (err) {
@@ -207,7 +205,6 @@ describe('SetupUsecase', () => {
         token,
         name: 'Admin',
         email: 'admin@wika.test',
-        password: 'password123',
         ...validSmtp,
       })
     } catch (err) {
@@ -233,7 +230,6 @@ describe('SetupUsecase', () => {
       token,
       name: '  Super Admin  ',
       email: ' ADMIN@Wika.Test ',
-      password: 'password123',
       ...validSmtp,
     })
 
@@ -259,7 +255,6 @@ describe('SetupUsecase', () => {
         token,
         name: 'Another',
         email: 'other@wika.test',
-        password: 'password123',
         ...validSmtp,
       })
     } catch (err) {
@@ -287,7 +282,6 @@ describe('SetupUsecase', () => {
       token,
       name: 'Admin',
       email: 'admin@wika.test',
-      password: 'password123',
       ...validSmtp,
     })
 
@@ -306,7 +300,6 @@ describe('SetupUsecase', () => {
       token,
       name: 'Admin',
       email: 'admin@wika.test',
-      password: 'password123',
       ...validSmtp,
     }
 

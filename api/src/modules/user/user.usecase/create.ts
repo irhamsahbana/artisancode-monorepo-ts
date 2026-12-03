@@ -1,12 +1,17 @@
-import { hashPassword } from '@/common/encryption'
+import { AppError, ErrorCode } from '@artisancode/types'
+
 import * as Entity from '@/entities/user.entity'
 
-import { UserUsecaseDeps } from '../user.usecase'
+import type { UserUsecaseDeps } from '../user.usecase'
 
 export async function createUser(
   deps: UserUsecaseDeps,
   req: Entity.CreateUserReq,
 ): Promise<Entity.User> {
-  const password = await hashPassword(req.password)
-  return deps.repo.create({ ...req, password })
+  const existing = await deps.repo.checkExistingUser(req.email)
+  if (existing) {
+    throw new AppError(ErrorCode.VALIDATION_ERROR, 'Email already registered')
+  }
+
+  return deps.repo.create(req)
 }

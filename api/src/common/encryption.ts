@@ -2,7 +2,6 @@ import { env } from '@/config/env'
 
 import { createSecretCipher } from './secret-cipher'
 
-export { comparePassword, hashPassword } from './password'
 export {
   type ContactEncryptedColumn,
   contactFieldContext,
