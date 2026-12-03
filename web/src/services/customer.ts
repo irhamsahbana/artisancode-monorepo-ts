@@ -14,6 +14,7 @@ export interface CustomerQuery {
   q?: string;
   status?: string;
   potential?: string;
+  category_id?: string;
   segmentation_id?: string;
   area_id?: string;
   per_page?: number;

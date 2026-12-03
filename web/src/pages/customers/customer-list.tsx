@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, FileSpreadsheet, Pencil, Plus } from "lucide-react";
 import * as React from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import type { Column, FilterOption } from "@/components/shared/data-table";
 import { DataTable } from "@/components/shared/data-table";
@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useHasPermission } from "@/hooks/use-auth";
-import { useCategoryList } from "@/hooks/use-categories";
+import { useCategory, useCategoryList } from "@/hooks/use-categories";
 import { useServerTable } from "@/hooks/use-server-table";
 import { queryKeys } from "@/lib/query-keys";
 import { customerService } from "@/services/customer";
@@ -86,14 +86,27 @@ const filters: FilterOption[] = [
   },
 ];
 
+const CUSTOMER_FILTER_KEYS = [
+  "status",
+  "potential",
+  "segmentation_id",
+  "area_id",
+  "category_id",
+];
+
 export function CustomerList() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const canCreate = useHasPermission("customers.create");
   const canEdit = useHasPermission("customers.update");
   const [importOpen, setImportOpen] = React.useState(false);
   const { data: segmentationsData } = useCategoryList("segmentation");
   const segmentations = segmentationsData?.items ?? [];
+  const { data: areasData } = useCategoryList("area");
+  const areas = areasData?.items ?? [];
+  const activeCategoryId = searchParams.get("category_id") ?? "";
+  const { data: activeCategory } = useCategory(activeCategoryId);
 
   const allFilters: FilterOption[] = [
     ...filters,
@@ -102,13 +115,32 @@ export function CustomerList() {
       label: "Segmentasi",
       options: segmentations.map((s) => ({ label: s.name, value: s.id })),
     },
+    {
+      key: "area_id",
+      label: "Area",
+      options: areas.map((a) => ({ label: a.name, value: a.id })),
+    },
+    ...(activeCategoryId
+      ? [
+          {
+            key: "category_id",
+            label: "Kategori",
+            options: [
+              {
+                label: activeCategory?.name ?? activeCategoryId,
+                value: activeCategoryId,
+              },
+            ],
+          },
+        ]
+      : []),
   ];
 
   const table = useServerTable<Customer>({
     queryKey: (params) => queryKeys.customers.list(params),
     fetcher: (params) => customerService.list(params),
     pageSize: 10,
-    filterKeys: allFilters.map((f) => f.key),
+    filterKeys: CUSTOMER_FILTER_KEYS,
   });
 
   return (
