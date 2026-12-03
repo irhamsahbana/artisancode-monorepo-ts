@@ -15,7 +15,7 @@ export function SetupGate() {
     );
   }
 
-  const needsSetup = data?.needsSetup ?? false;
+  const needsSetup = data ? data.needsSetup || !data.hasSystemMail : false;
 
   // No users exist yet, so any stored session is from a wiped database: drop it.
   if (needsSetup) {

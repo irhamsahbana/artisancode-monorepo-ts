@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { saveRefreshToken, saveToken } from "@/services/auth";
-import { completeSetup, getSetupStatus } from "@/services/setup";
+import {
+  completeSetup,
+  getSetupStatus,
+  testSetupMail,
+} from "@/services/setup";
 
 export function useSetupStatus() {
   return useQuery({
@@ -12,6 +16,12 @@ export function useSetupStatus() {
   });
 }
 
+export function useTestSetupMail() {
+  return useMutation({
+    mutationFn: testSetupMail,
+  });
+}
+
 export function useCompleteSetup() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -19,7 +29,10 @@ export function useCompleteSetup() {
     onSuccess: (data) => {
       saveToken(data.token);
       saveRefreshToken(data.refreshToken);
-      queryClient.setQueryData(["setup-status"], { needsSetup: false });
+      queryClient.setQueryData(["setup-status"], {
+        needsSetup: false,
+        hasSystemMail: true,
+      });
       queryClient.invalidateQueries({ queryKey: ["setup-status"] });
     },
   });

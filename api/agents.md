@@ -61,7 +61,7 @@ Test containers carry the label `jam-coffee-test=1` and `bun run test:integratio
 
 ## First-Run Setup
 
-The one-time setup token is stored in-memory per API process (printed to stdout on startup when 0 non-deleted users exist). First-run setup requires a single API replica, or entering the token printed by the specific replica handling `/api/setup`.
+The one-time setup token is stored in-memory per API process (printed to stdout on startup when 0 non-deleted users exist). First-run setup requires a single API replica, or entering the token printed by the specific replica handling `/api/setup`. Setup creates both the initial admin user and the `system_mail_settings` row (after `POST /api/setup/test-mail` and SMTP verification) in one transaction; `GET /api/setup/status` reports `needsSetup` and `hasSystemMail` (setup is complete only when both an admin and system mail exist).
 
 ## Environment & Encryption
 
