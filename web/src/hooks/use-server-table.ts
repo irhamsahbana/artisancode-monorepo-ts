@@ -116,9 +116,19 @@ export function useServerTable<T>({
   const totalCount = pagination?.total ?? 0;
   const loadedItems = pageQueries.flatMap((q) => q.data?.items ?? []);
 
+  const loading = isMobile
+    ? (pageQueries[0]?.isLoading ?? false)
+    : (currentPageQuery?.isLoading ?? false);
+  const loadingMore =
+    isMobile && page > 1 && Boolean(currentPageQuery?.isLoading);
+  const refreshing =
+    !loading && !loadingMore && pageQueries.some((q) => q.isFetching);
+
   return {
     items: currentPageQuery?.data?.items ?? [],
-    loading: pageQueries.some((q) => q.isLoading),
+    loading,
+    refreshing,
+    loadingMore,
     page,
     totalPages,
     totalCount,

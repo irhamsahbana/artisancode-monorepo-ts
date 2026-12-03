@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   useAddWhatsappDevice,
   useRemoveWhatsappDevice,
@@ -236,7 +237,26 @@ export function WhatsappConnection() {
       />
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Memuat device...</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <Card key={i} className="min-w-0 overflow-hidden">
+              <CardContent className="flex min-w-0 flex-col gap-4 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 space-y-1.5">
+                    <Skeleton className="h-5 w-36" />
+                    <Skeleton className="h-3.5 w-48" />
+                  </div>
+                  <Skeleton className="h-5 w-14 rounded-full" />
+                </div>
+                <Skeleton className="h-5 w-24 rounded-full" />
+                <div className="flex items-center gap-2 border-t pt-3">
+                  <Skeleton className="h-8 w-24 rounded-md" />
+                  <Skeleton className="h-8 w-16 rounded-md" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       ) : visibleDevices && visibleDevices.length > 0 ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visibleDevices.map((device) => (

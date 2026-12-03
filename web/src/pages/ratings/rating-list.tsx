@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHasPermission } from "@/hooks/use-auth";
 import { useCustomers } from "@/hooks/use-customers";
 import { useProjects } from "@/hooks/use-projects";
@@ -19,9 +20,14 @@ import { riskLabel, riskVariant } from "./rating-status";
 
 export function RatingList() {
   const canCreate = useHasPermission("customer_ratings.create");
-  const { data: customersData } = useCustomers({ per_page: 100 });
-  const { data } = useRatings();
-  const { data: wonProjectsData } = useProjects({ status: "won" });
+  const { data: customersData, isLoading: customersLoading } = useCustomers({
+    per_page: 100,
+  });
+  const { data, isLoading: ratingsLoading } = useRatings();
+  const { data: wonProjectsData, isLoading: projectsLoading } = useProjects({
+    status: "won",
+  });
+  const isLoading = customersLoading || ratingsLoading || projectsLoading;
 
   // Only customers with at least one won project are eligible for rating
   // (riwayat kontrak = won projects, see contract-history-from-projects.md).
@@ -60,7 +66,28 @@ export function RatingList() {
         }
       />
 
-      {eligible.length === 0 ? (
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Card key={i}>
+              <CardContent className="space-y-3 pt-5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1.5">
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-3.5 w-24" />
+                  </div>
+                  <Skeleton className="h-5 w-20 rounded-full" />
+                </div>
+                <Skeleton className="h-4 w-32" />
+                <div className="flex gap-2 pt-1">
+                  <Skeleton className="h-8 w-24 rounded-md" />
+                  <Skeleton className="h-8 w-20 rounded-md" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : eligible.length === 0 ? (
         <EmptyState
           title="Belum ada pelanggan berkontrak"
           description="Penilaian hanya berlaku untuk pelanggan dengan riwayat kontrak."

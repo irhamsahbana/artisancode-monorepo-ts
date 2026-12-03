@@ -6,6 +6,7 @@ import { SheetBase } from "@/components/shared/sheet-base";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDashboardStats } from "@/hooks/use-dashboard";
 
@@ -111,13 +112,29 @@ function BreakdownTabPanel({
   rows,
   noun,
   emptyText,
+  loading,
   onSelect,
 }: {
   rows: BreakdownRow[];
   noun: string;
   emptyText: string;
+  loading?: boolean;
   onSelect: (href: string) => void;
 }) {
+  if (loading) {
+    return (
+      <div className="space-y-1.5">
+        {Array.from({ length: 5 }, (_, i) => (
+          <div key={i} className="flex items-center gap-3 px-1.5 py-1">
+            <Skeleton className="h-4 w-28 shrink-0 sm:w-36" />
+            <Skeleton className="h-2 flex-1 rounded-full" />
+            <Skeleton className="h-4 w-8 shrink-0" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   if (rows.length === 0) {
     return (
       <p className="py-6 text-center text-sm text-muted-foreground">
@@ -157,7 +174,7 @@ function BreakdownTabPanel({
 export function CustomerBreakdown() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: metrics } = useDashboardStats();
+  const { data: metrics, isLoading } = useDashboardStats();
   const [allOpen, setAllOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -239,6 +256,7 @@ export function CustomerBreakdown() {
                 rows={rowsByTab.area}
                 noun={TAB_CONFIG.area.noun}
                 emptyText={TAB_CONFIG.area.emptyText}
+                loading={isLoading}
                 onSelect={(href) => navigate(href)}
               />
             </TabsContent>
@@ -247,6 +265,7 @@ export function CustomerBreakdown() {
                 rows={rowsByTab.segmentation}
                 noun={TAB_CONFIG.segmentation.noun}
                 emptyText={TAB_CONFIG.segmentation.emptyText}
+                loading={isLoading}
                 onSelect={(href) => navigate(href)}
               />
             </TabsContent>
@@ -255,6 +274,7 @@ export function CustomerBreakdown() {
                 rows={rowsByTab.potential}
                 noun={TAB_CONFIG.potential.noun}
                 emptyText={TAB_CONFIG.potential.emptyText}
+                loading={isLoading}
                 onSelect={(href) => navigate(href)}
               />
             </TabsContent>

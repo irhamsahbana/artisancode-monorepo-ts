@@ -10,6 +10,7 @@ import {
   ResponsiveDialogTitle,
 } from "@/components/shared/responsive-dialog";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useWhatsappLogin } from "@/hooks/use-whatsapp";
 
 function errorMessage(error: unknown, fallback: string) {
@@ -80,7 +81,10 @@ export function WhatsappQrDialog({
         </ResponsiveDialogHeader>
         <div className="flex flex-col items-center gap-2 py-2">
           {login.isPending ? (
-            <p className="text-sm text-muted-foreground">Memuat QR...</p>
+            <>
+              <Skeleton className="h-56 w-56 rounded-lg" />
+              <Skeleton className="h-4 w-52" />
+            </>
           ) : login.isError ? (
             <p className="text-sm text-destructive">
               {errorMessage(login.error, "Gagal memuat QR.")}

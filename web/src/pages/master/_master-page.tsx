@@ -27,7 +27,7 @@ export function MasterPage({ title, group }: Props) {
   const canCreate = useHasPermission("categories.create");
   const canUpdate = useHasPermission("categories.update");
 
-  const { data, isLoading } = useCategoryList(group);
+  const { data, isLoading, isFetching } = useCategoryList(group);
   const { mutate: create } = useCreateCategory(group);
   const { mutate: update } = useUpdateCategory(group);
 
@@ -124,6 +124,7 @@ export function MasterPage({ title, group }: Props) {
         loadedData={table.loadedData}
         columns={columns}
         loading={isLoading}
+        refreshing={isFetching && !isLoading}
         searchPlaceholder={`Cari ${title.toLowerCase()}...`}
         query={table.query}
         onQueryChange={table.onQueryChange}

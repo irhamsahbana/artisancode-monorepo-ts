@@ -178,6 +178,8 @@ export function CustomerList() {
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
         loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
         actions={(c) => (
           <div className="flex items-center gap-1">
             <Button

@@ -7,6 +7,7 @@ import {
   PopoverAnchor,
   PopoverContent,
 } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface ComboboxOption {
   value: string;
@@ -85,9 +86,13 @@ export function Combobox({
       >
         <div className="max-h-48 overflow-y-auto">
           {loading ? (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">
-              Memuat...
-            </p>
+            <div className="space-y-1 p-1">
+              {["w-3/4", "w-1/2", "w-2/3"].map((w, i) => (
+                <div key={i} className="px-2 py-1.5">
+                  <Skeleton className={`h-4 ${w}`} />
+                </div>
+              ))}
+            </div>
           ) : options.length === 0 ? (
             <p className="px-2 py-1.5 text-sm text-muted-foreground">
               {emptyText}

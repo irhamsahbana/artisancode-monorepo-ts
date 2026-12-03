@@ -1,10 +1,11 @@
 import { Users, UserCheck, Target, TrendingUp, UserX } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboardStats } from "@/hooks/use-dashboard";
 
 export function StatCards() {
-  const { data: metrics } = useDashboardStats();
+  const { data: metrics, isLoading } = useDashboardStats();
 
   const statCards = [
     {
@@ -50,7 +51,11 @@ export function StatCards() {
             <Icon className={`h-4 w-4 ${color}`} />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{value}</div>
+            {isLoading ? (
+              <Skeleton className="h-8 w-16" />
+            ) : (
+              <div className="text-2xl font-bold">{value}</div>
+            )}
           </CardContent>
         </Card>
       ))}

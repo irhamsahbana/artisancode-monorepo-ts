@@ -7,6 +7,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useProjectPipeline } from "@/hooks/use-dashboard";
 
 const pipelineStatusLabel: Record<string, string> = {
@@ -47,14 +48,24 @@ const compactIdr = new Intl.NumberFormat("id-ID", {
 });
 
 export function ProjectPipelineChart() {
-  const { data: pipeline } = useProjectPipeline();
+  const { data: pipeline, isLoading } = useProjectPipeline();
 
   return (
     <div>
       <h2 className="mb-4 text-lg font-semibold">Pipeline Proyek</h2>
       <Card>
         <CardContent className="pt-6">
-          <ChartContainer config={pipelineChartConfig} className="h-64 w-full">
+          {isLoading ? (
+            <div className="flex h-64 items-end justify-around gap-6 px-6 pt-6 pb-2">
+              {["h-28", "h-44", "h-36", "h-20"].map((h, i) => (
+                <div key={i} className="flex flex-1 flex-col items-center gap-2">
+                  <Skeleton className={`w-full max-w-24 rounded-t ${h}`} />
+                  <Skeleton className="h-3 w-14" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <ChartContainer config={pipelineChartConfig} className="h-64 w-full">
             <BarChart data={pipeline} margin={{ top: 24 }} accessibilityLayer>
               <CartesianGrid vertical={false} />
               <XAxis
@@ -97,6 +108,7 @@ export function ProjectPipelineChart() {
               </Bar>
             </BarChart>
           </ChartContainer>
+          )}
         </CardContent>
       </Card>
     </div>

@@ -114,6 +114,8 @@ export function UnitConversions() {
         loadedData={table.loadedItems}
         columns={columns}
         loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
         page={table.page}
         totalPages={table.totalPages}
         totalCount={table.totalCount}

@@ -220,6 +220,8 @@ export function ProjectList() {
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
         loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
         actions={(p) => (
           <div className="flex items-center gap-1">
             <Button

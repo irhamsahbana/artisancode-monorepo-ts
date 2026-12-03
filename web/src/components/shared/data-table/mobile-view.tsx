@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -7,9 +9,13 @@ import { EmptyState } from "../empty-state";
 
 import type { Column } from "./types";
 
+const LABEL_WIDTHS = ["w-16", "w-20", "w-14", "w-24"];
+const VALUE_WIDTHS = ["w-28", "w-24", "w-32", "w-20"];
+
 interface Props<T> {
   columns: Column<T>[];
   rows: T[];
+  mobileSkeleton?: () => React.ReactNode;
   loading?: boolean;
   refreshing?: boolean;
   loadingMore?: boolean;
@@ -20,12 +26,16 @@ interface Props<T> {
 export function DataTableMobileView<T>({
   columns,
   rows,
+  mobileSkeleton,
   loading,
   refreshing,
   loadingMore,
   hasMore,
   onLoadMore,
 }: Props<T>) {
+  const renderSkeleton = () =>
+    mobileSkeleton ? mobileSkeleton() : <DefaultCardSkeleton columns={columns} />;
+
   return (
     <div
       className={cn(
@@ -35,7 +45,9 @@ export function DataTableMobileView<T>({
       aria-busy={loading || refreshing || loadingMore}
     >
       {loading ? (
-        Array.from({ length: 3 }, (_, i) => <CardSkeleton key={i} />)
+        Array.from({ length: 3 }, (_, i) => (
+          <Fragment key={i}>{renderSkeleton()}</Fragment>
+        ))
       ) : rows.length === 0 ? (
         <EmptyState />
       ) : (
@@ -66,7 +78,7 @@ export function DataTableMobileView<T>({
         ))
       )}
 
-      {loadingMore && <CardSkeleton />}
+      {loadingMore && renderSkeleton()}
 
       {hasMore && !loadingMore && (
         <Button
@@ -81,14 +93,38 @@ export function DataTableMobileView<T>({
   );
 }
 
-function CardSkeleton() {
+function DefaultCardSkeleton<T>({ columns }: { columns: Column<T>[] }) {
   return (
     <Card className="gap-2 py-4">
-      <CardContent className="space-y-2 px-4">
-        <Skeleton className="h-5 w-3/5" />
-        <Skeleton className="h-4 w-4/5" />
-        <Skeleton className="h-4 w-2/5" />
-        <Skeleton className="h-5 w-16 rounded-full" />
+      <CardContent className="space-y-1.5 px-4">
+        {columns.map((c, ci) =>
+          c.key === "__actions" ? (
+            <div key={c.key} className="flex justify-end pt-1">
+              <Skeleton className="size-9 rounded-md" />
+            </div>
+          ) : (
+            <div
+              key={c.key}
+              className="flex items-center justify-between gap-3 text-sm"
+            >
+              {c.label && (
+                <Skeleton
+                  className={cn(
+                    "h-4 shrink-0",
+                    LABEL_WIDTHS[ci % LABEL_WIDTHS.length],
+                  )}
+                />
+              )}
+              <Skeleton
+                className={cn(
+                  "h-5",
+                  !c.label && "ml-auto",
+                  VALUE_WIDTHS[ci % VALUE_WIDTHS.length],
+                )}
+              />
+            </div>
+          ),
+        )}
       </CardContent>
     </Card>
   );

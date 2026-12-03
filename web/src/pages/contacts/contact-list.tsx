@@ -125,6 +125,8 @@ export function ContactList() {
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
         loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
         actions={(g) => (
           <Button
             variant="ghost"
