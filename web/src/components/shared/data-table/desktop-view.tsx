@@ -61,7 +61,10 @@ export function DataTableDesktopView<T>({
               Array.from({ length: SKELETON_ROWS }, (_, i) => (
                 <TableRow key={i} className="hover:bg-transparent">
                   {columns.map((c, ci) => (
-                    <TableCell key={c.key} className={c.className}>
+                    <TableCell
+                      key={c.key}
+                      className={cn(c.className, isFixed && "overflow-hidden")}
+                    >
                       <Skeleton
                         className={
                           c.key === "__actions"

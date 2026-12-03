@@ -26,6 +26,7 @@ interface Props<T> {
   onLoadMore?: () => void;
   actions?: (row: T) => React.ReactNode;
   actionsClassName?: string;
+  mobileSkeleton?: () => React.ReactNode;
   loading?: boolean;
   refreshing?: boolean;
   loadingMore?: boolean;
@@ -51,6 +52,7 @@ export function DataTable<T>({
   onLoadMore,
   actions,
   actionsClassName,
+  mobileSkeleton,
   loading,
   refreshing,
   loadingMore,
@@ -88,6 +90,7 @@ export function DataTable<T>({
         <DataTableMobileView
           columns={allColumns}
           rows={loadedData ?? data}
+          mobileSkeleton={mobileSkeleton}
           loading={loading}
           refreshing={refreshing}
           loadingMore={loadingMore}
