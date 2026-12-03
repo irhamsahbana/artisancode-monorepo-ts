@@ -9,7 +9,7 @@ import type { SQL } from 'drizzle-orm'
 const dialect = new PgDialect()
 
 describe('DashboardRepo.getMetrics ordering', () => {
-  it('orders byCategory, byArea, and byPotential by count desc then name/potential asc', async () => {
+  it('orders bySegmentation, byArea, and byPotential by count desc then name/potential asc', async () => {
     const capturedOrders: { keys: string[]; orderSql: string }[] = []
 
     const fakeExec = {
@@ -44,12 +44,12 @@ describe('DashboardRepo.getMetrics ordering', () => {
 
     await getDashboardMetrics(fakeExec)
 
-    const byCategory = capturedOrders.find((q) => q.keys.includes('categoryId'))
+    const bySegmentation = capturedOrders.find((q) => q.keys.includes('segmentationId'))
     const byArea = capturedOrders.find((q) => q.keys.includes('areaId'))
     const byPotential = capturedOrders.find((q) => q.keys.includes('potential'))
 
-    expect(byCategory?.orderSql).toContain('count(*)::int desc')
-    expect(byCategory?.orderSql).toContain('"categories"."name" asc')
+    expect(bySegmentation?.orderSql).toContain('count(*)::int desc')
+    expect(bySegmentation?.orderSql).toContain('"categories"."name" asc')
 
     expect(byArea?.orderSql).toContain('count(*)::int desc')
     expect(byArea?.orderSql).toContain('"categories"."name" asc')

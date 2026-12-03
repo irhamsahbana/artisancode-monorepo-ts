@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, FileSpreadsheet, Pencil, Plus } from "lucide-react";
 import * as React from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate } from "react-router";
 
 import type { Column, FilterOption } from "@/components/shared/data-table";
 import { DataTable } from "@/components/shared/data-table";
@@ -9,7 +9,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useHasPermission } from "@/hooks/use-auth";
-import { useCategory, useCategoryList } from "@/hooks/use-categories";
+import { useCategoryList } from "@/hooks/use-categories";
 import { useServerTable } from "@/hooks/use-server-table";
 import { queryKeys } from "@/lib/query-keys";
 import { customerService } from "@/services/customer";
@@ -91,12 +91,10 @@ const CUSTOMER_FILTER_KEYS = [
   "potential",
   "segmentation_id",
   "area_id",
-  "category_id",
 ];
 
 export function CustomerList() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const canCreate = useHasPermission("customers.create");
   const canEdit = useHasPermission("customers.update");
@@ -105,8 +103,6 @@ export function CustomerList() {
   const segmentations = segmentationsData?.items ?? [];
   const { data: areasData } = useCategoryList("area");
   const areas = areasData?.items ?? [];
-  const activeCategoryId = searchParams.get("category_id") ?? "";
-  const { data: activeCategory } = useCategory(activeCategoryId);
 
   const allFilters: FilterOption[] = [
     ...filters,
@@ -120,20 +116,6 @@ export function CustomerList() {
       label: "Area",
       options: areas.map((a) => ({ label: a.name, value: a.id })),
     },
-    ...(activeCategoryId
-      ? [
-          {
-            key: "category_id",
-            label: "Kategori",
-            options: [
-              {
-                label: activeCategory?.name ?? activeCategoryId,
-                value: activeCategoryId,
-              },
-            ],
-          },
-        ]
-      : []),
   ];
 
   const table = useServerTable<Customer>({

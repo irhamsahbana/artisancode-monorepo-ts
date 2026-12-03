@@ -20,7 +20,7 @@ describe('DashboardHandler - getMetrics', () => {
       { status: 'prospect', count: 30 },
       { status: 'inactive', count: 10 },
     ],
-    byCategory: [{ categoryId: 'cat-1', name: 'BUMN', count: 40 }],
+    bySegmentation: [{ segmentationId: 'seg-1', name: 'BUMN', count: 40 }],
     byArea: [{ areaId: 'area-1', name: 'Jawa Barat', count: 50 }],
     byPotential: [
       { potential: 'high', count: 25 },

@@ -9,7 +9,7 @@ export async function getDashboardMetrics(
 ): Promise<Entity.DashboardMetrics> {
   const base = isNull(customers.deletedAt)
 
-  const [totals, byStatus, byCategory, byArea, byPotential] = await Promise.all([
+  const [totals, byStatus, bySegmentation, byArea, byPotential] = await Promise.all([
     exec
       .select({
         total: sql<number>`count(*)::int`,
@@ -30,14 +30,14 @@ export async function getDashboardMetrics(
 
     exec
       .select({
-        categoryId: customers.categoryId,
+        segmentationId: customers.segmentationId,
         name: categories.name,
         count: sql<number>`count(*)::int`,
       })
       .from(customers)
-      .leftJoin(categories, eq(customers.categoryId, categories.id))
+      .leftJoin(categories, eq(customers.segmentationId, categories.id))
       .where(base)
-      .groupBy(customers.categoryId, categories.name)
+      .groupBy(customers.segmentationId, categories.name)
       .orderBy(sql`count(*)::int desc`, asc(categories.name)),
 
     exec
@@ -77,9 +77,9 @@ export async function getDashboardMetrics(
     withContractHistory: t.withContractHistory,
     highPotential: t.highPotential,
     byStatus: byStatus.map((r) => ({ status: r.status, count: r.count })),
-    byCategory: byCategory
-      .filter((r) => r.categoryId)
-      .map((r) => ({ categoryId: r.categoryId ?? '', name: r.name ?? '', count: r.count })),
+    bySegmentation: bySegmentation
+      .filter((r) => r.segmentationId)
+      .map((r) => ({ segmentationId: r.segmentationId ?? '', name: r.name ?? '', count: r.count })),
     byArea: byArea
       .filter((r) => r.areaId)
       .map((r) => ({ areaId: r.areaId ?? '', name: r.name ?? '', count: r.count })),

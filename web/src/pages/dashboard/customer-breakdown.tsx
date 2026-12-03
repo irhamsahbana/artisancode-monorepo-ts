@@ -183,11 +183,11 @@ export function CustomerBreakdown() {
       count: a.count,
       href: `/customers?area_id=${encodeURIComponent(a.areaId)}`,
     })),
-    segmentation: (metrics?.byCategory ?? []).map((c) => ({
-      id: c.categoryId,
-      label: c.name || "-",
-      count: c.count,
-      href: `/customers?category_id=${encodeURIComponent(c.categoryId)}`,
+    segmentation: (metrics?.bySegmentation ?? []).map((s) => ({
+      id: s.segmentationId,
+      label: s.name || "-",
+      count: s.count,
+      href: `/customers?segmentation_id=${encodeURIComponent(s.segmentationId)}`,
     })),
     potential: (metrics?.byPotential ?? []).map((p) => ({
       id: p.potential,
