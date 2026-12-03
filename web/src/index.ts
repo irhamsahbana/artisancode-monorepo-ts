@@ -3,42 +3,47 @@ import path from "node:path";
 import { env } from "@/config/env";
 
 const DIST_DIR = path.join(import.meta.dirname, "../dist");
+const NO_CACHE = { "Cache-Control": "no-cache, no-store, must-revalidate" };
+const IMMUTABLE = { "Cache-Control": "public, max-age=31536000, immutable" };
 
 const server = Bun.serve({
   port: env.PORT,
   routes: {
     "/manifest.json": () =>
       new Response(Bun.file(`${import.meta.dirname}/manifest.json`), {
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...NO_CACHE },
       }),
     "/service-worker.js": () =>
       new Response(Bun.file(`${import.meta.dirname}/service-worker.js`), {
         headers: {
           "Content-Type": "application/javascript",
-          "Cache-Control": "no-cache, no-store, must-revalidate",
+          ...NO_CACHE,
         },
       }),
     "/logo.svg": () =>
-      new Response(Bun.file(`${import.meta.dirname}/logo.svg`)),
+      new Response(Bun.file(`${import.meta.dirname}/logo.svg`), {
+        headers: NO_CACHE,
+      }),
     "/favicon": () =>
       new Response(Bun.file(`${import.meta.dirname}/favicon.png`), {
-        headers: { "Content-Type": "image/png" },
+        headers: { "Content-Type": "image/png", ...NO_CACHE },
       }),
     "/favicon.png": () =>
       new Response(Bun.file(`${import.meta.dirname}/favicon.png`), {
-        headers: { "Content-Type": "image/png" },
+        headers: { "Content-Type": "image/png", ...NO_CACHE },
       }),
     "/wika-beton-logo.webp": () =>
       new Response(Bun.file(`${import.meta.dirname}/wika-beton-logo.webp`), {
-        headers: { "Content-Type": "image/webp" },
+        headers: { "Content-Type": "image/webp", ...NO_CACHE },
       }),
     "/apple-touch-icon.png": () =>
       new Response(Bun.file(`${import.meta.dirname}/apple-touch-icon.png`), {
-        headers: { "Content-Type": "image/png" },
+        headers: { "Content-Type": "image/png", ...NO_CACHE },
       }),
     "/splash/:file": (req) =>
       new Response(
         Bun.file(`${import.meta.dirname}/splash/${req.params.file}`),
+        { headers: NO_CACHE },
       ),
 
     // Proxy API requests to backend internal service so same-origin /api/* calls work
@@ -80,15 +85,13 @@ const server = Bun.serve({
       const requested = url.pathname === "/" ? "/index.html" : url.pathname;
       const file = Bun.file(path.join(DIST_DIR, requested));
       if (await file.exists()) {
-        const isHtml = requested.endsWith(".html");
+        // Only /assets/* is content-hashed by Vite; index.html and unhashed files stay no-cache
         return new Response(file, {
-          headers: isHtml
-            ? { "Cache-Control": "no-cache, no-store, must-revalidate" }
-            : { "Cache-Control": "public, max-age=31536000, immutable" },
+          headers: url.pathname.startsWith("/assets/") ? IMMUTABLE : NO_CACHE,
         });
       }
       return new Response(Bun.file(path.join(DIST_DIR, "index.html")), {
-        headers: { "Cache-Control": "no-cache, no-store, must-revalidate" },
+        headers: NO_CACHE,
       });
     },
   },
