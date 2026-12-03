@@ -228,6 +228,9 @@ export function BroadcastList() {
         onPageChange={table.onPageChange}
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
+        loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
       />
     </div>
   );

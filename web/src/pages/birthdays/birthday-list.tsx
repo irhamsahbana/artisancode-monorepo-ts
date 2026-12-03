@@ -56,7 +56,11 @@ export function BirthdayList() {
   const { data: settings } = useBirthdayGreetingSettings();
   const { mutateAsync: updateSettings, isPending: isSaving } =
     useUpdateBirthdayGreetingSettings();
-  const { data: contactsData } = useContactSearch("");
+  const {
+    data: contactsData,
+    isLoading: contactsLoading,
+    isFetching: contactsFetching,
+  } = useContactSearch("");
   const { data: segmentationsData } = useCategoryList("segmentation");
   const { data: logs } = useBirthdayGreetingLogs();
 
@@ -440,6 +444,8 @@ export function BirthdayList() {
         onPageChange={table.onPageChange}
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
+        loading={contactsLoading}
+        refreshing={contactsFetching && !contactsLoading}
       />
     </div>
   );

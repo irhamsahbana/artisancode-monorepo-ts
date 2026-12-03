@@ -109,6 +109,8 @@ export function Products() {
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
         loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
         actions={(item) => (
           <Button
             variant="ghost"

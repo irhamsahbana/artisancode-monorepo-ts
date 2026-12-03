@@ -136,6 +136,8 @@ export function Uoms() {
         loadedData={table.loadedItems}
         columns={columns}
         loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
         searchPlaceholder="Cari satuan..."
         query={table.query}
         onQueryChange={table.onQueryChange}

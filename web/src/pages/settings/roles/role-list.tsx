@@ -98,6 +98,8 @@ export function RoleList() {
         loadedData={table.loadedItems}
         columns={columns}
         loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
         searchPlaceholder="Cari role..."
         query={table.query}
         onQueryChange={table.onQueryChange}

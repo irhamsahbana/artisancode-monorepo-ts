@@ -98,6 +98,9 @@ export function RecipientsTable({
         onPageChange={contactTable.onPageChange}
         hasMore={contactTable.hasMore}
         onLoadMore={contactTable.onLoadMore}
+        loading={contactTable.loading}
+        refreshing={contactTable.refreshing}
+        loadingMore={contactTable.loadingMore}
       />
     </>
   );

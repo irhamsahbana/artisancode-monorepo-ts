@@ -301,6 +301,8 @@ export function QuotationList() {
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
         loading={table.loading}
+        refreshing={table.refreshing}
+        loadingMore={table.loadingMore}
         actionsClassName="w-36"
         actions={(q) => (
           <div className="flex items-center gap-1.5">
