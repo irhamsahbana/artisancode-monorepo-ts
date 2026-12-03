@@ -23,7 +23,7 @@ function BreakdownList({ rows }: { rows: { label: string; count: number }[] }) {
               style={{ width: `${(count / max) * 100}%` }}
             />
           </div>
-          <span className="w-6 shrink-0 text-right font-medium tabular-nums">
+          <span className="w-12 shrink-0 text-right font-medium tabular-nums">
             {count}
           </span>
         </div>

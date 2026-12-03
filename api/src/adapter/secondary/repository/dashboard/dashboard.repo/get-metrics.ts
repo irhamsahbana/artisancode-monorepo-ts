@@ -1,12 +1,13 @@
-import { eq, isNull, sql } from 'drizzle-orm'
+import { asc, eq, isNull, sql } from 'drizzle-orm'
 
-import { getExecutor } from '@/common/executor'
+import { type Executor, getExecutor } from '@/common/executor'
 import { categories, customers } from '@/db/schema'
 import * as Entity from '@/entities/dashboard.entity'
 
-export async function getDashboardMetrics(): Promise<Entity.DashboardMetrics> {
+export async function getDashboardMetrics(
+  exec: Executor = getExecutor(),
+): Promise<Entity.DashboardMetrics> {
   const base = isNull(customers.deletedAt)
-  const exec = getExecutor()
 
   const [totals, byStatus, byCategory, byArea, byPotential] = await Promise.all([
     exec
@@ -36,7 +37,8 @@ export async function getDashboardMetrics(): Promise<Entity.DashboardMetrics> {
       .from(customers)
       .leftJoin(categories, eq(customers.categoryId, categories.id))
       .where(base)
-      .groupBy(customers.categoryId, categories.name),
+      .groupBy(customers.categoryId, categories.name)
+      .orderBy(sql`count(*)::int desc`, asc(categories.name)),
 
     exec
       .select({
@@ -47,13 +49,15 @@ export async function getDashboardMetrics(): Promise<Entity.DashboardMetrics> {
       .from(customers)
       .leftJoin(categories, eq(customers.areaId, categories.id))
       .where(base)
-      .groupBy(customers.areaId, categories.name),
+      .groupBy(customers.areaId, categories.name)
+      .orderBy(sql`count(*)::int desc`, asc(categories.name)),
 
     exec
       .select({ potential: customers.potential, count: sql<number>`count(*)::int` })
       .from(customers)
       .where(base)
-      .groupBy(customers.potential),
+      .groupBy(customers.potential)
+      .orderBy(sql`count(*)::int desc`, asc(customers.potential)),
   ])
 
   const t = totals[0] ?? {
