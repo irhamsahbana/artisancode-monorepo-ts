@@ -6,6 +6,7 @@ export interface DashboardMetrics {
   withContractHistory: number
   highPotential: number
   byStatus: { status: string; count: number }[]
+  byCategory: { categoryId: string; name: string; count: number }[]
   byArea: { areaId: string; name: string; count: number }[]
   byPotential: { potential: string; count: number }[]
 }

@@ -1,5 +1,22 @@
+import { Search } from "lucide-react";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
+
+import { SheetBase } from "@/components/shared/sheet-base";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDashboardStats } from "@/hooks/use-dashboard";
+
+type BreakdownTab = "area" | "segmentation" | "potential";
+
+interface BreakdownRow {
+  id: string;
+  label: string;
+  count: number;
+  href: string;
+}
 
 const potentialLabel: Record<string, string> = {
   high: "Tinggi",
@@ -7,62 +24,284 @@ const potentialLabel: Record<string, string> = {
   low: "Rendah",
 };
 
-function BreakdownList({ rows }: { rows: { label: string; count: number }[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
+const TAB_CONFIG: Record<
+  BreakdownTab,
+  { label: string; noun: string; emptyText: string }
+> = {
+  area: {
+    label: "Area",
+    noun: "area",
+    emptyText: "Belum ada data pelanggan per area.",
+  },
+  segmentation: {
+    label: "Segmentasi",
+    noun: "segmentasi",
+    emptyText: "Belum ada data pelanggan per segmentasi.",
+  },
+  potential: {
+    label: "Potensi",
+    noun: "potensi",
+    emptyText: "Belum ada data pelanggan per potensi.",
+  },
+};
+
+function parseBreakdownTab(raw: string | null): BreakdownTab {
+  if (raw === "segmentation" || raw === "potential") return raw;
+  return "area";
+}
+
+function BreakdownRowBar({
+  label,
+  count,
+  max,
+  onClick,
+  muted = false,
+}: {
+  label: string;
+  count: number;
+  max: number;
+  onClick?: () => void;
+  muted?: boolean;
+}) {
+  const widthPct = Math.min(100, (count / Math.max(1, max)) * 100);
+  const content = (
+    <>
+      <span
+        className="w-28 shrink-0 truncate text-left text-muted-foreground sm:w-36"
+        title={label}
+      >
+        {label}
+      </span>
+      <div className="h-2 flex-1 rounded-full bg-muted">
+        <div
+          className={
+            muted
+              ? "h-2 rounded-full bg-muted-foreground/40"
+              : "h-2 rounded-full bg-primary"
+          }
+          style={{ width: `${widthPct}%` }}
+        />
+      </div>
+      <span className="w-12 shrink-0 text-right font-medium tabular-nums">
+        {count}
+      </span>
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex w-full items-center gap-3 rounded-md px-1.5 py-1 text-sm transition-colors hover:bg-muted/60"
+      >
+        {content}
+      </button>
+    );
+  }
 
   return (
-    <div className="space-y-3">
-      {rows.map(({ label, count }) => (
-        <div key={label} className="flex items-center gap-3 text-sm">
-          <span className="w-28 shrink-0 truncate text-muted-foreground">
-            {label}
-          </span>
-          <div className="h-2 flex-1 rounded-full bg-muted">
-            <div
-              className="h-2 rounded-full bg-primary"
-              style={{ width: `${(count / max) * 100}%` }}
-            />
-          </div>
-          <span className="w-12 shrink-0 text-right font-medium tabular-nums">
-            {count}
-          </span>
-        </div>
+    <div className="flex items-center gap-3 px-1.5 py-1 text-sm">
+      {content}
+    </div>
+  );
+}
+
+function BreakdownTabPanel({
+  rows,
+  noun,
+  emptyText,
+  onSelect,
+}: {
+  rows: BreakdownRow[];
+  noun: string;
+  emptyText: string;
+  onSelect: (href: string) => void;
+}) {
+  if (rows.length === 0) {
+    return (
+      <p className="py-6 text-center text-sm text-muted-foreground">
+        {emptyText}
+      </p>
+    );
+  }
+
+  const topRows = rows.slice(0, 10);
+  const restRows = rows.slice(10);
+  const restCount = restRows.reduce((sum, r) => sum + r.count, 0);
+  const max = Math.max(1, rows[0]?.count ?? 0);
+
+  return (
+    <div className="space-y-1.5">
+      {topRows.map((row) => (
+        <BreakdownRowBar
+          key={row.id}
+          label={row.label}
+          count={row.count}
+          max={max}
+          onClick={() => onSelect(row.href)}
+        />
       ))}
+      {restRows.length > 0 && (
+        <BreakdownRowBar
+          label={`Lainnya (${restRows.length} ${noun})`}
+          count={restCount}
+          max={max}
+          muted
+        />
+      )}
     </div>
   );
 }
 
 export function CustomerBreakdown() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: metrics } = useDashboardStats();
+  const [allOpen, setAllOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
-  const byArea = (metrics?.byArea ?? []).map((a) => ({
-    label: a.name,
-    count: a.count,
-  }));
-  const byPotential = (metrics?.byPotential ?? []).map((p) => ({
-    label: potentialLabel[p.potential] ?? p.potential,
-    count: p.count,
-  }));
+  const activeTab = parseBreakdownTab(searchParams.get("breakdown"));
+
+  function switchTab(nextTab: string) {
+    const parsed = parseBreakdownTab(nextTab);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (parsed === "area") next.delete("breakdown");
+        else next.set("breakdown", parsed);
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  const rowsByTab: Record<BreakdownTab, BreakdownRow[]> = {
+    area: (metrics?.byArea ?? []).map((a) => ({
+      id: a.areaId,
+      label: a.name || "-",
+      count: a.count,
+      href: `/customers?area_id=${encodeURIComponent(a.areaId)}`,
+    })),
+    segmentation: (metrics?.byCategory ?? []).map((c) => ({
+      id: c.categoryId,
+      label: c.name || "-",
+      count: c.count,
+      href: `/customers?category_id=${encodeURIComponent(c.categoryId)}`,
+    })),
+    potential: (metrics?.byPotential ?? []).map((p) => ({
+      id: p.potential,
+      label: potentialLabel[p.potential] ?? p.potential,
+      count: p.count,
+      href: `/customers?potential=${encodeURIComponent(p.potential)}`,
+    })),
+  };
+
+  const activeRows = rowsByTab[activeTab];
+  const activeConfig = TAB_CONFIG[activeTab];
+  const filteredRows = search.trim()
+    ? activeRows.filter((r) =>
+        r.label.toLowerCase().includes(search.trim().toLowerCase()),
+      )
+    : activeRows;
+  const maxAll = Math.max(1, activeRows[0]?.count ?? 0);
 
   return (
-    <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="mt-8">
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Pelanggan per Area</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <BreakdownList rows={byArea} />
-        </CardContent>
+        <Tabs value={activeTab} onValueChange={switchTab}>
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <CardTitle className="text-base">Sebaran Pelanggan</CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <TabsList>
+                <TabsTrigger value="area">Area</TabsTrigger>
+                <TabsTrigger value="segmentation">Segmentasi</TabsTrigger>
+                <TabsTrigger value="potential">Potensi</TabsTrigger>
+              </TabsList>
+              {activeRows.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSearch("");
+                    setAllOpen(true);
+                  }}
+                >
+                  Lihat semua
+                </Button>
+              )}
+            </div>
+          </CardHeader>
+
+          <CardContent>
+            <TabsContent value="area">
+              <BreakdownTabPanel
+                rows={rowsByTab.area}
+                noun={TAB_CONFIG.area.noun}
+                emptyText={TAB_CONFIG.area.emptyText}
+                onSelect={(href) => navigate(href)}
+              />
+            </TabsContent>
+            <TabsContent value="segmentation">
+              <BreakdownTabPanel
+                rows={rowsByTab.segmentation}
+                noun={TAB_CONFIG.segmentation.noun}
+                emptyText={TAB_CONFIG.segmentation.emptyText}
+                onSelect={(href) => navigate(href)}
+              />
+            </TabsContent>
+            <TabsContent value="potential">
+              <BreakdownTabPanel
+                rows={rowsByTab.potential}
+                noun={TAB_CONFIG.potential.noun}
+                emptyText={TAB_CONFIG.potential.emptyText}
+                onSelect={(href) => navigate(href)}
+              />
+            </TabsContent>
+          </CardContent>
+        </Tabs>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Pelanggan per Potensi</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <BreakdownList rows={byPotential} />
-        </CardContent>
-      </Card>
+      <SheetBase
+        open={allOpen}
+        onOpenChange={setAllOpen}
+        title={`Sebaran Pelanggan — ${activeConfig.label}`}
+        description={`Menampilkan ${activeRows.length} ${activeConfig.noun} diurutkan berdasarkan jumlah pelanggan.`}
+        dialogClassName="sm:max-w-lg"
+        scrollable
+      >
+        <div className="flex flex-col gap-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder={`Cari ${activeConfig.noun}...`}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          {filteredRows.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              Tidak ada data yang cocok.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {filteredRows.map((row) => (
+                <BreakdownRowBar
+                  key={row.id}
+                  label={row.label}
+                  count={row.count}
+                  max={maxAll}
+                  onClick={() => {
+                    setAllOpen(false);
+                    navigate(row.href);
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </SheetBase>
     </div>
   );
 }
