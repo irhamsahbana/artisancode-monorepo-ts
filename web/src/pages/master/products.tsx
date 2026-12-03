@@ -46,16 +46,22 @@ export function Products() {
     {
       key: "name",
       label: "Nama Produk",
-      render: (i) => <span className="font-medium">{i.name}</span>,
+      render: (i) => (
+        <span className="block truncate font-medium" title={i.name}>
+          {i.name}
+        </span>
+      ),
     },
     {
       key: "unit",
       label: "Satuan",
+      className: "w-28",
       render: (i) => i.unit,
     },
     {
       key: "status",
       label: "Status",
+      className: "w-28",
       render: (i) => (
         <Badge
           variant={i.isActive ? "default" : "outline"}

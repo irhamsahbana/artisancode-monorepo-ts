@@ -84,16 +84,22 @@ export function Uoms() {
     {
       key: "name",
       label: "Nama Satuan",
-      render: (i) => <span className="font-medium">{i.name}</span>,
+      render: (i) => (
+        <span className="block truncate font-medium" title={i.name}>
+          {i.name}
+        </span>
+      ),
     },
     {
       key: "symbol",
       label: "Simbol",
+      className: "w-24",
       render: (i) => i.symbol,
     },
     {
       key: "category",
       label: "Kategori",
+      className: "w-32",
       render: (i) => (
         <Badge variant="outline">{categoryLabel[i.category]}</Badge>
       ),
@@ -101,6 +107,7 @@ export function Uoms() {
     {
       key: "status",
       label: "Status",
+      className: "w-28",
       render: (i) => (
         <Badge
           variant={i.isActive ? "default" : "outline"}

@@ -43,11 +43,16 @@ const columns: Column<Customer>[] = [
   {
     key: "name",
     label: "Nama Perusahaan",
-    render: (c) => <span className="font-medium">{c.name}</span>,
+    render: (c) => (
+      <span className="block truncate font-medium" title={c.name}>
+        {c.name}
+      </span>
+    ),
   },
   {
     key: "status",
     label: "Status",
+    className: "w-32",
     render: (c) => (
       <Badge variant={statusVariant[c.status]}>{statusLabel[c.status]}</Badge>
     ),
@@ -55,6 +60,7 @@ const columns: Column<Customer>[] = [
   {
     key: "potential",
     label: "Potensi",
+    className: "w-28",
     render: (c) => potentialLabel[c.potential],
   },
 ];

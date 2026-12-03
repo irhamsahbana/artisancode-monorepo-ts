@@ -22,10 +22,15 @@ const columns: Column<ContactPersonGroup>[] = [
     render: (g) => (
       <Link
         to={`/contacts/${g.entries[0]?.contact.id}`}
-        className="block hover:underline"
+        className="block min-w-0 hover:underline"
       >
-        <p className="text-sm font-medium">{g.name}</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="truncate text-sm font-medium" title={g.name}>
+          {g.name}
+        </p>
+        <p
+          className="truncate text-xs text-muted-foreground"
+          title={g.entries[0]?.contact.position ?? undefined}
+        >
           {g.entries[0]?.contact.position ?? "-"}
         </p>
       </Link>
@@ -34,18 +39,20 @@ const columns: Column<ContactPersonGroup>[] = [
   {
     key: "customer",
     label: "Perusahaan",
+    className: "w-64",
     render: (g) => {
       const first = g.entries[0];
       const rest = g.entries.length - 1;
       if (!first) return null;
       return (
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-1">
           <Link
             to={`/customers/${first.customer.id}`}
-            className="flex items-center gap-1 text-sm hover:underline"
+            className="flex min-w-0 items-center gap-1 text-sm hover:underline"
+            title={first.customer.name}
           >
-            <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
-            {first.customer.name}
+            <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <span className="truncate">{first.customer.name}</span>
           </Link>
           {rest > 0 && (
             <Badge variant="outline" className="w-fit text-[10px]">
@@ -59,15 +66,24 @@ const columns: Column<ContactPersonGroup>[] = [
   {
     key: "whatsapp",
     label: "WhatsApp",
-    render: (g) => (
-      <span className="text-sm text-muted-foreground">
-        {g.entries.find((r) => r.contact.whatsapp)?.contact.whatsapp ?? "-"}
-      </span>
-    ),
+    className: "w-40",
+    render: (g) => {
+      const wa =
+        g.entries.find((r) => r.contact.whatsapp)?.contact.whatsapp ?? "-";
+      return (
+        <span
+          className="block truncate text-sm text-muted-foreground"
+          title={wa}
+        >
+          {wa}
+        </span>
+      );
+    },
   },
   {
     key: "isPrimary",
     label: "Penting",
+    className: "w-24",
     render: (g) =>
       g.entries.some((r) => r.contact.isPrimary) ? (
         <Badge variant="secondary" className="text-[10px]">

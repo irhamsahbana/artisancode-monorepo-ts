@@ -84,6 +84,7 @@ export function ProjectList() {
     {
       key: "projectNumber",
       label: "Nomor Proyek",
+      className: "w-32",
       render: (p) => (
         <span className="font-mono text-xs text-muted-foreground">
           {p.projectNumber}
@@ -93,23 +94,52 @@ export function ProjectList() {
     {
       key: "name",
       label: "Nama Proyek",
-      render: (p) => <span className="font-medium">{p.name}</span>,
+      render: (p) => (
+        <span className="block truncate font-medium" title={p.name}>
+          {p.name}
+        </span>
+      ),
     },
     {
       key: "customer",
       label: "Pelanggan",
-      render: (p) => customerName.get(p.customerId) ?? "-",
+      className: "w-44",
+      render: (p) => {
+        const name = customerName.get(p.customerId) ?? "-";
+        return (
+          <span className="block truncate" title={name}>
+            {name}
+          </span>
+        );
+      },
     },
     {
       key: "contact",
       label: "PIC Pelanggan",
-      render: (p) =>
-        p.contactId ? (contactName.get(p.contactId) ?? "-") : "-",
+      className: "w-36",
+      render: (p) => {
+        const name = p.contactId ? (contactName.get(p.contactId) ?? "-") : "-";
+        return (
+          <span className="block truncate" title={name}>
+            {name}
+          </span>
+        );
+      },
     },
-    { key: "location", label: "Lokasi", render: (p) => p.location ?? "-" },
+    {
+      key: "location",
+      label: "Lokasi",
+      className: "w-32",
+      render: (p) => (
+        <span className="block truncate" title={p.location ?? undefined}>
+          {p.location ?? "-"}
+        </span>
+      ),
+    },
     {
       key: "status",
       label: "Status",
+      className: "w-32",
       render: (p) => (
         <Badge variant={projectStatusVariant[p.status]}>
           {projectStatusLabel[p.status]}
@@ -119,12 +149,15 @@ export function ProjectList() {
     {
       key: "quotation",
       label: "Penawaran",
+      className: "w-36",
       render: (p) => {
         const q = quotationByProject.get(p.id);
         if (!q) return <span className="text-sm text-muted-foreground">-</span>;
         return (
-          <div className="flex flex-col gap-1">
-            <span className="text-sm">{q.title || "-"}</span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="truncate text-sm" title={q.title || undefined}>
+              {q.title || "-"}
+            </span>
             <Badge
               variant={quotationStatusVariant[q.status]}
               className="h-4 w-fit px-1.5 py-0 text-[10px]"
@@ -138,6 +171,7 @@ export function ProjectList() {
     {
       key: "value",
       label: "Nilai Estimasi",
+      className: "w-32",
       render: (p) => formatRupiah(p.estimatedValue),
     },
   ];

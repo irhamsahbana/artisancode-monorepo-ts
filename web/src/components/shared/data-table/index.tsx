@@ -25,6 +25,7 @@ interface Props<T> {
   hasMore?: boolean;
   onLoadMore?: () => void;
   actions?: (row: T) => React.ReactNode;
+  actionsClassName?: string;
   loading?: boolean;
   refreshing?: boolean;
   loadingMore?: boolean;
@@ -49,6 +50,7 @@ export function DataTable<T>({
   hasMore = false,
   onLoadMore,
   actions,
+  actionsClassName,
   loading,
   refreshing,
   loadingMore,
@@ -65,7 +67,7 @@ export function DataTable<T>({
           key: "__actions",
           label: "",
           render: actions,
-          className: fixedLayout ? "w-16" : undefined,
+          className: fixedLayout ? (actionsClassName ?? "w-28") : undefined,
         },
       ]
     : columns;

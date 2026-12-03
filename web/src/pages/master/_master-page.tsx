@@ -86,7 +86,11 @@ export function MasterPage({ title, group }: Props) {
     {
       key: "name",
       label: "Nama",
-      render: (i) => <span className="font-medium">{i.name}</span>,
+      render: (i) => (
+        <span className="block truncate font-medium" title={i.name}>
+          {i.name}
+        </span>
+      ),
     },
     {
       key: "status",

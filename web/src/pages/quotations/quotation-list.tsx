@@ -124,11 +124,22 @@ export function QuotationList() {
       key: "title",
       label: "Judul Penawaran",
       render: (q) => (
-        <div>
-          <p className="font-medium">{q.title || "Penawaran Tanpa Judul"}</p>
+        <div className="min-w-0">
+          <p
+            className="truncate font-medium"
+            title={q.title || "Penawaran Tanpa Judul"}
+          >
+            {q.title || "Penawaran Tanpa Judul"}
+          </p>
           <div className="mt-0.5 flex flex-col text-xs text-muted-foreground">
-            <span>Peminta: {q.requesterName}</span>
-            {q.companyName && <span>Perusahaan: {q.companyName}</span>}
+            <span className="truncate" title={q.requesterName}>
+              Peminta: {q.requesterName}
+            </span>
+            {q.companyName && (
+              <span className="truncate" title={q.companyName}>
+                Perusahaan: {q.companyName}
+              </span>
+            )}
           </div>
         </div>
       ),
@@ -136,6 +147,7 @@ export function QuotationList() {
     {
       key: "whatsapp",
       label: "WhatsApp",
+      className: "w-32",
       render: (q) => (
         <Button
           variant="ghost"
@@ -156,13 +168,16 @@ export function QuotationList() {
     {
       key: "project",
       label: "Proyek",
+      className: "w-44",
       render: (q) => {
         const project = projectsData?.items.find((p) => p.id === q.projectId);
         if (!project)
           return <span className="text-sm text-muted-foreground">-</span>;
         return (
-          <div className="flex flex-col gap-1 max-w-50">
-            <span className="truncate font-medium">{project.name}</span>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="truncate font-medium" title={project.name}>
+              {project.name}
+            </span>
             <Badge
               variant={projectStatusVariant[project.status]}
               className="h-4 w-fit text-[10px] px-1.5 py-0"
@@ -176,20 +191,27 @@ export function QuotationList() {
     {
       key: "topic",
       label: "Topik",
+      className: "w-28",
       render: (q) => (
-        <span className="text-sm text-muted-foreground">{q.topic || "-"}</span>
+        <span
+          className="block truncate text-sm text-muted-foreground"
+          title={q.topic || undefined}
+        >
+          {q.topic || "-"}
+        </span>
       ),
     },
     {
       key: "products",
       label: "Produk",
+      className: "w-44",
       render: (q) => {
         const [first, ...rest] = q.products ?? [];
         if (!first)
           return <span className="text-sm text-muted-foreground">-</span>;
         return (
-          <div>
-            <p className="text-sm">
+          <div className="min-w-0">
+            <p className="truncate text-sm" title={first.productName}>
               {first.productName}
               {first.quantity && (
                 <span className="text-muted-foreground">
@@ -215,6 +237,7 @@ export function QuotationList() {
     {
       key: "createdAt",
       label: "Tanggal",
+      className: "w-28",
       render: (q) => (
         <span className="text-sm text-muted-foreground">
           {q.createdAt.slice(0, 10)}
@@ -224,6 +247,7 @@ export function QuotationList() {
     {
       key: "status",
       label: "Status Penawaran",
+      className: "w-40",
       render: (q) => {
         if (isPending) return <Badge>{quotationStatusLabel[q.status]}</Badge>;
         return (
@@ -277,6 +301,7 @@ export function QuotationList() {
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
         loading={table.loading}
+        actionsClassName="w-36"
         actions={(q) => (
           <div className="flex items-center gap-1.5">
             <Button variant="ghost" size="icon" onClick={() => setSelected(q)}>

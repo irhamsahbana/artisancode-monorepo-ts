@@ -38,14 +38,12 @@ export function DataTableDesktopView<T>({
   totalCount,
   onPageChange,
 }: Props<T>) {
+  const isFixed = columns.some((c) => c.className);
+
   return (
     <>
       <div className="rounded-md border">
-        <Table
-          className={
-            columns.some((c) => c.className) ? "table-fixed" : undefined
-          }
-        >
+        <Table className={isFixed ? "table-fixed" : undefined}>
           <TableHeader>
             <TableRow>
               {columns.map((c) => (
@@ -88,7 +86,10 @@ export function DataTableDesktopView<T>({
               rows.map((row, i) => (
                 <TableRow key={i}>
                   {columns.map((c) => (
-                    <TableCell key={c.key} className={c.className}>
+                    <TableCell
+                      key={c.key}
+                      className={cn(c.className, isFixed && "overflow-hidden")}
+                    >
                       {c.render(row)}
                     </TableCell>
                   ))}

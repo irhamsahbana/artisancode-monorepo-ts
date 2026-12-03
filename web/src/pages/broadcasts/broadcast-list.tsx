@@ -67,10 +67,19 @@ export function BroadcastList() {
   }
 
   const columns: Column<BroadcastTemplate>[] = [
-    { key: "name", label: "Nama Template", render: (t) => t.name },
+    {
+      key: "name",
+      label: "Nama Template",
+      render: (t) => (
+        <span className="block truncate font-medium" title={t.name}>
+          {t.name}
+        </span>
+      ),
+    },
     {
       key: "occasion",
       label: "Occasion",
+      className: "w-36",
       render: (t) => (
         <Badge variant="outline">{occasionLabel[t.occasion]}</Badge>
       ),
@@ -78,6 +87,7 @@ export function BroadcastList() {
     {
       key: "audience",
       label: "Filter Penerima",
+      className: "w-52",
       render: (t) => {
         const tags: string[] = [];
         if (t.audienceGender)
@@ -108,6 +118,7 @@ export function BroadcastList() {
     {
       key: "recipients",
       label: "Penerima",
+      className: "w-28",
       render: (t) => (
         <span className="text-sm font-medium">{recipientCount(t)} orang</span>
       ),
@@ -115,6 +126,7 @@ export function BroadcastList() {
     {
       key: "scheduledAt",
       label: "Jadwal",
+      className: "w-44",
       render: (t) =>
         t.scheduledAt ? (
           <div className="flex flex-col gap-0.5 text-sm">
@@ -144,6 +156,7 @@ export function BroadcastList() {
     {
       key: "status",
       label: "Status",
+      className: "w-28",
       render: (t) => (
         <Badge
           variant={

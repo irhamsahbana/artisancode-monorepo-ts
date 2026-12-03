@@ -177,15 +177,22 @@ export function BirthdayList() {
       label: "Key Person",
       render: (u) => {
         const sapaan = u.gender === "female" ? "Ibu" : "Bapak";
+        const fullName = `${sapaan} ${u.contactName}`;
         return (
-          <div className="flex flex-col gap-0.5">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <Link
               to={`/contacts/${u.contactId}`}
-              className="font-medium hover:underline"
+              className="truncate font-medium hover:underline"
+              title={fullName}
             >
-              {sapaan} {u.contactName}
+              {fullName}
             </Link>
-            <span className="text-xs text-muted-foreground">{u.position}</span>
+            <span
+              className="truncate text-xs text-muted-foreground"
+              title={u.position}
+            >
+              {u.position}
+            </span>
           </div>
         );
       },
@@ -193,11 +200,17 @@ export function BirthdayList() {
     {
       key: "company",
       label: "Pelanggan",
-      render: (u) => <span className="text-sm">{u.customerName}</span>,
+      className: "w-56",
+      render: (u) => (
+        <span className="block truncate text-sm" title={u.customerName}>
+          {u.customerName}
+        </span>
+      ),
     },
     {
       key: "date",
       label: "Tanggal Lahir",
+      className: "w-40",
       render: (u) => (
         <span className="text-sm">
           {new Date(u.dateOfBirth).toLocaleDateString("id-ID", {
@@ -211,6 +224,7 @@ export function BirthdayList() {
     {
       key: "countdown",
       label: "Jadwal",
+      className: "w-32",
       render: (u) => {
         if (u.daysUntil === 0) {
           return <Badge variant="default">Hari ini</Badge>;

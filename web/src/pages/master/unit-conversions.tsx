@@ -85,11 +85,15 @@ export function UnitConversions() {
     {
       key: "conversion",
       label: "Konversi",
-      render: (i) => (
-        <span className="font-medium">
-          1 {unitLabel(i.fromUnitId)} = {i.factor} {unitLabel(i.toUnitId)}
-        </span>
-      ),
+      className: "w-auto",
+      render: (i) => {
+        const text = `1 ${unitLabel(i.fromUnitId)} = ${i.factor} ${unitLabel(i.toUnitId)}`;
+        return (
+          <span className="block truncate font-medium" title={text}>
+            {text}
+          </span>
+        );
+      },
     },
   ];
 

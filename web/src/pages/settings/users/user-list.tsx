@@ -70,28 +70,34 @@ export function UserList() {
       key: "name",
       label: "Nama",
       render: (u) => (
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="font-medium">{u.name}</span>
+            <span className="truncate font-medium" title={u.name}>
+              {u.name}
+            </span>
             {u.isProtected && (
-              <Badge variant="outline" className="gap-1 text-[10px]">
+              <Badge variant="outline" className="shrink-0 gap-1 text-[10px]">
                 <Lock className="h-3 w-3" />
                 Terlindungi
               </Badge>
             )}
           </div>
-          <p className="text-sm text-muted-foreground">{u.email}</p>
+          <p className="truncate text-sm text-muted-foreground" title={u.email}>
+            {u.email}
+          </p>
         </div>
       ),
     },
     {
       key: "role",
       label: "Role",
+      className: "w-36",
       render: (u) => <Badge variant="outline">{roleName(u.roleId)}</Badge>,
     },
     {
       key: "status",
       label: "Status",
+      className: "w-44",
       render: (u) => {
         if (u.status === "invited") {
           const expiresAt = u.inviteExpiresAt;
@@ -150,6 +156,7 @@ export function UserList() {
         onPageChange={table.onPageChange}
         hasMore={table.hasMore}
         onLoadMore={table.onLoadMore}
+        actionsClassName="w-36"
         actions={(user) => (
           <div className="flex items-center gap-1">
             {user.status === "invited" && (

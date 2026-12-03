@@ -36,7 +36,10 @@ const columns: Column<Role>[] = [
     key: "description",
     label: "Deskripsi",
     render: (r) => (
-      <span className="text-sm text-muted-foreground">
+      <span
+        className="block truncate text-sm text-muted-foreground"
+        title={r.description || undefined}
+      >
         {r.description || "-"}
       </span>
     ),
@@ -44,6 +47,7 @@ const columns: Column<Role>[] = [
   {
     key: "permissions",
     label: "Hak Akses",
+    className: "w-28",
     render: (r) => (
       <Badge variant="secondary">
         {r.permissions.length}/{PERMISSIONS.length}

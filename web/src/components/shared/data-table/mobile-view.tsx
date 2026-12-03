@@ -53,9 +53,11 @@ export function DataTableMobileView<T>({
                     className="flex items-center justify-between gap-3 text-sm"
                   >
                     {c.label && (
-                      <span className="text-muted-foreground">{c.label}</span>
+                      <span className="shrink-0 text-muted-foreground">
+                        {c.label}
+                      </span>
                     )}
-                    <span className="text-right">{c.render(row)}</span>
+                    <span className="min-w-0 text-right">{c.render(row)}</span>
                   </div>
                 ),
               )}
