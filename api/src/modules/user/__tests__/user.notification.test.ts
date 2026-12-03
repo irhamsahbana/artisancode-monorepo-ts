@@ -15,6 +15,7 @@ function fakeUser(overrides: Partial<User> = {}): User {
     countryCode: '62',
     status: 'active',
     isProtected: false,
+    tokenVersion: 0,
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,

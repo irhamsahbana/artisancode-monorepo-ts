@@ -19,6 +19,7 @@ describe('WhatsAppLoginHandler - status', () => {
       countryCode: '62',
       status: 'active',
       isProtected: false,
+      tokenVersion: 0,
       token: 'token-abc',
       refreshToken: 'refresh-xyz',
       permissions: ['*'],

@@ -24,6 +24,7 @@ export async function refreshUserToken(
   } catch {
     return null
   }
+  if (typeof decoded.token_version !== 'number') return null
 
   // ponytail: cache doubles as a revocation/rotation check — a valid JWT
   // signature alone isn't enough, it must also still be the live token.
@@ -32,13 +33,13 @@ export async function refreshUserToken(
 
   const user = await deps.repo.findById(decoded.id)
   if (!user || user.status !== 'active') return null
-  if (decoded.token_version !== undefined && (user.tokenVersion ?? 0) !== decoded.token_version) {
+  if (user.tokenVersion !== decoded.token_version) {
     return null
   }
 
   await deleteCachedRefreshToken(oldToken)
 
-  const tokenVersion = user.tokenVersion ?? 0
+  const tokenVersion = user.tokenVersion
   const token = generateToken({
     id: user.id,
     role_id: user.roleId,

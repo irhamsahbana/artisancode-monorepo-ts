@@ -7,7 +7,7 @@ import { createRoleAndPermissionUsecase } from '@/modules/role_and_permission/ro
 const roleAndPermissionUsecase = createRoleAndPermissionUsecase(createRoleAndPermissionRepo())
 
 export async function issueSession(user: Entity.User): Promise<Entity.LoginRes> {
-  const tokenVersion = user.tokenVersion ?? 0
+  const tokenVersion = user.tokenVersion
   const token = generateToken({
     id: user.id,
     role_id: user.roleId,
