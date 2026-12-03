@@ -40,7 +40,7 @@ function MobileLayout() {
   );
 
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="flex h-dvh flex-col pt-[env(safe-area-inset-top)]">
       <MobileHeader />
       <main
         ref={containerRef}

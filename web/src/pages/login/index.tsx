@@ -135,7 +135,7 @@ export function Login() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-muted/40 p-4">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-muted/40 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">CRM Wika Beton</CardTitle>
