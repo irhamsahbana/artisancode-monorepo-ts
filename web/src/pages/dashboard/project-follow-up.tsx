@@ -15,7 +15,7 @@ export function ProjectFollowUp() {
   const items = (followUps ?? []).slice(0, MAX_ITEMS);
 
   return (
-    <div className="mt-8">
+    <div>
       <h2 className="mb-4 text-lg font-semibold">Proyek Perlu Follow-up</h2>
       <Card>
         <CardContent className="p-0">

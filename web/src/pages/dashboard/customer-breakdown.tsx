@@ -207,7 +207,7 @@ export function CustomerBreakdown() {
   const maxAll = Math.max(1, activeRows[0]?.count ?? 0);
 
   return (
-    <div className="mt-8">
+    <div>
       <Card>
         <Tabs value={activeTab} onValueChange={switchTab}>
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

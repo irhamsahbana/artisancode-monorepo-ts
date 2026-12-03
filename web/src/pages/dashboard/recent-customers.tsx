@@ -23,7 +23,7 @@ export function RecentCustomers() {
   const { data: customersData } = useCustomers({ per_page: 5 });
 
   return (
-    <div className="mt-8">
+    <div>
       <h2 className="mb-4 text-lg font-semibold">Pelanggan Terbaru</h2>
       <Card>
         <CardContent className="p-0">

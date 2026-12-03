@@ -50,7 +50,7 @@ export function ProjectPipelineChart() {
   const { data: pipeline } = useProjectPipeline();
 
   return (
-    <div className="mt-8">
+    <div>
       <h2 className="mb-4 text-lg font-semibold">Pipeline Proyek</h2>
       <Card>
         <CardContent className="pt-6">
