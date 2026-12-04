@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDashboardStats } from "@/hooks/use-dashboard";
 
 type BreakdownTab = "area" | "segmentation" | "potential";
@@ -102,9 +101,7 @@ function BreakdownRowBar({
   }
 
   return (
-    <div className="flex items-center gap-3 px-1.5 py-1 text-sm">
-      {content}
-    </div>
+    <div className="flex items-center gap-3 px-1.5 py-1 text-sm">{content}</div>
   );
 }
 
@@ -226,60 +223,46 @@ export function CustomerBreakdown() {
   return (
     <div>
       <Card>
-        <Tabs value={activeTab} onValueChange={switchTab}>
-          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle className="text-base">Sebaran Pelanggan</CardTitle>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <TabsList>
-                <TabsTrigger value="area">Area</TabsTrigger>
-                <TabsTrigger value="segmentation">Segmentasi</TabsTrigger>
-                <TabsTrigger value="potential">Potensi</TabsTrigger>
-              </TabsList>
-              {activeRows.length > 0 && (
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <CardTitle className="text-base">Sebaran Pelanggan</CardTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1 overflow-x-auto">
+              {(Object.keys(TAB_CONFIG) as BreakdownTab[]).map((tab) => (
                 <Button
-                  variant="outline"
+                  key={tab}
+                  variant={activeTab === tab ? "secondary" : "ghost"}
                   size="sm"
-                  onClick={() => {
-                    setSearch("");
-                    setAllOpen(true);
-                  }}
+                  aria-pressed={activeTab === tab}
+                  onClick={() => switchTab(tab)}
                 >
-                  Lihat semua
+                  {TAB_CONFIG[tab].label}
                 </Button>
-              )}
+              ))}
             </div>
-          </CardHeader>
+            {activeRows.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearch("");
+                  setAllOpen(true);
+                }}
+              >
+                Lihat semua
+              </Button>
+            )}
+          </div>
+        </CardHeader>
 
-          <CardContent>
-            <TabsContent value="area">
-              <BreakdownTabPanel
-                rows={rowsByTab.area}
-                noun={TAB_CONFIG.area.noun}
-                emptyText={TAB_CONFIG.area.emptyText}
-                loading={isLoading}
-                onSelect={(href) => navigate(href)}
-              />
-            </TabsContent>
-            <TabsContent value="segmentation">
-              <BreakdownTabPanel
-                rows={rowsByTab.segmentation}
-                noun={TAB_CONFIG.segmentation.noun}
-                emptyText={TAB_CONFIG.segmentation.emptyText}
-                loading={isLoading}
-                onSelect={(href) => navigate(href)}
-              />
-            </TabsContent>
-            <TabsContent value="potential">
-              <BreakdownTabPanel
-                rows={rowsByTab.potential}
-                noun={TAB_CONFIG.potential.noun}
-                emptyText={TAB_CONFIG.potential.emptyText}
-                loading={isLoading}
-                onSelect={(href) => navigate(href)}
-              />
-            </TabsContent>
-          </CardContent>
-        </Tabs>
+        <CardContent>
+          <BreakdownTabPanel
+            rows={activeRows}
+            noun={activeConfig.noun}
+            emptyText={activeConfig.emptyText}
+            loading={isLoading}
+            onSelect={(href) => navigate(href)}
+          />
+        </CardContent>
       </Card>
 
       <SheetBase

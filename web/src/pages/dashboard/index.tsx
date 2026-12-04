@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router";
 
 import { InstallButton } from "@/components/shared/install-button";
 import { PageHeader } from "@/components/shared/page-header";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import { useQuotations } from "@/hooks/use-quotations";
 
 import { CustomerBreakdown } from "./customer-breakdown";
@@ -51,49 +51,58 @@ export function Dashboard() {
         action={<InstallButton />}
       />
 
-      <Tabs value={activeTab} onValueChange={switchTab} className="gap-6">
-        <div className="max-w-full overflow-x-auto">
-          <TabsList>
-            <TabsTrigger value="ringkasan">
-              Ringkasan
-              {newQuotationCount > 0 && (
-                <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-yellow-500 px-1 text-[10px] font-semibold text-white">
-                  {newQuotationCount}
-                </span>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="proyek">Proyek</TabsTrigger>
-            <TabsTrigger value="pelanggan">Pelanggan</TabsTrigger>
-          </TabsList>
-        </div>
-
-        <TabsContent value="ringkasan" className="space-y-6">
-          {activeTab === "ringkasan" && (
-            <>
-              <StatCards />
-              <QuotationAlert />
-            </>
+      <div className="mb-4 flex items-center gap-1 overflow-x-auto border-b pb-2">
+        <Button
+          variant={activeTab === "ringkasan" ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={activeTab === "ringkasan"}
+          onClick={() => switchTab("ringkasan")}
+        >
+          Ringkasan
+          {newQuotationCount > 0 && (
+            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-yellow-500 px-1 text-[10px] font-semibold text-white">
+              {newQuotationCount}
+            </span>
           )}
-        </TabsContent>
+        </Button>
+        <Button
+          variant={activeTab === "proyek" ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={activeTab === "proyek"}
+          onClick={() => switchTab("proyek")}
+        >
+          Proyek
+        </Button>
+        <Button
+          variant={activeTab === "pelanggan" ? "secondary" : "ghost"}
+          size="sm"
+          aria-pressed={activeTab === "pelanggan"}
+          onClick={() => switchTab("pelanggan")}
+        >
+          Pelanggan
+        </Button>
+      </div>
 
-        <TabsContent value="proyek" className="space-y-6">
-          {activeTab === "proyek" && (
-            <>
-              <ProjectFollowUp />
-              <ProjectPipelineChart />
-            </>
-          )}
-        </TabsContent>
-
-        <TabsContent value="pelanggan" className="space-y-6">
-          {activeTab === "pelanggan" && (
-            <>
-              <CustomerBreakdown />
-              <RecentCustomers />
-            </>
-          )}
-        </TabsContent>
-      </Tabs>
+      <div className="space-y-6">
+        {activeTab === "ringkasan" && (
+          <>
+            <StatCards />
+            <QuotationAlert />
+          </>
+        )}
+        {activeTab === "proyek" && (
+          <>
+            <ProjectFollowUp />
+            <ProjectPipelineChart />
+          </>
+        )}
+        {activeTab === "pelanggan" && (
+          <>
+            <CustomerBreakdown />
+            <RecentCustomers />
+          </>
+        )}
+      </div>
     </div>
   );
 }
