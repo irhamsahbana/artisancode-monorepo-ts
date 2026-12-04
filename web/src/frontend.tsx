@@ -13,6 +13,7 @@ import { GuestRoute } from "@/components/guest-route";
 import { AppLayout } from "@/components/layout/app-layout";
 import { ProtectedRoute } from "@/components/protected-route";
 import { SetupGate } from "@/components/setup-gate";
+import { AppVersionWatcher } from "@/components/shared/app-update-notice";
 import { ErrorBoundary } from "@/components/shared/error-boundary";
 import { Toaster } from "@/components/ui/sonner";
 import { persister } from "@/lib/query-persister";
@@ -163,6 +164,7 @@ const app = (
       >
         <RouterProvider router={router} />
         <Toaster />
+        <AppVersionWatcher />
       </ThemeProvider>
       <ReactQueryDevtools initialIsOpen={false} />
     </PersistQueryClientProvider>

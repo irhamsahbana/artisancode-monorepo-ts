@@ -11,10 +11,25 @@ export default defineConfig(({ mode }) => {
   // but when this is invoked indirectly (e.g. via `turbo run dev`) that
   // doesn't happen, so process.env.BUN_PUBLIC_API_URL would be empty.
   const env = loadEnv(mode, import.meta.dirname, "");
+  // Compared against /version.json by AppVersionWatcher to detect a new deploy.
+  const buildId = process.env.BUILD_ID || String(Date.now());
 
   return {
     root: "src",
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: "version-json",
+        generateBundle() {
+          this.emitFile({
+            type: "asset",
+            fileName: "version.json",
+            source: JSON.stringify({ id: buildId }),
+          });
+        },
+      },
+    ],
     resolve: {
       alias: { "@": path.resolve(import.meta.dirname, "src") },
     },
@@ -25,6 +40,7 @@ export default defineConfig(({ mode }) => {
       "process.env.BUN_PUBLIC_API_URL": JSON.stringify(
         env.BUN_PUBLIC_API_URL ?? "",
       ),
+      __BUILD_ID__: JSON.stringify(buildId),
     },
     server: { port: parseInt(env.PORT || "9192"), host: true },
     build: {
